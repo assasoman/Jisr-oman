@@ -17,9 +17,10 @@ function login(){
   $('#out').style.display='none';
   if(!window.JISR_API){$('#v').innerHTML='<div class="card">لم يتم ربط السكربت بعد. بعد نشر السكربت يُضاف رابطه في <b dir="ltr">app/config.js</b>.</div>';return}
   $('#v').innerHTML='<form class="card f" id="lf" onsubmit="return false"><label>المفتاح الرئيسي<input name="k" type="password" required dir="ltr"></label><button class="btn" id="lb">دخول</button></form>';
-  $('#lb').onclick=function(){var f=$('#lf');if(!f.reportValidity())return;localStorage.setItem('jisr:master',f.k.value.trim());list()}
+  $('#lb').onclick=function(){var f=$('#lf');if(!f.reportValidity())return;var b=this;b.disabled=true;b.textContent='جارٍ التحقق… (قد يأخذ عدة ثوانٍ)';localStorage.setItem('jisr:master',f.k.value.trim());list()}
 }
 function list(){
+  if(!$('#lf'))$('#v').innerHTML='<div class="card" style="color:var(--mu)">جارٍ تحميل المتاجر…</div>';
   call('masterList').then(function(L){
     $('#out').style.display='';
     $('#v').innerHTML='<div class="card"><h3>متجر جديد</h3><form class="f" id="cf" onsubmit="return false"><div class="two"><label>اسم المتجر<input name="name" required></label><label>رابط المتجر (إنجليزي)<input name="slug" required dir="ltr" pattern="[a-z0-9-]{2,30}" placeholder="rim-sweets"></label></div><div class="two"><label>كلمة مرور لوحة التحكم<input name="pass" required minlength="6" dir="ltr"></label><label>واتساب الطلبات<input name="whatsapp" dir="ltr" placeholder="968XXXXXXXX"></label></div><label>بريد إشعارات الطلبات<input name="email" type="email" dir="ltr"></label><button class="btn" id="cb">إنشاء المتجر</button></form><div id="res"></div></div>'+
