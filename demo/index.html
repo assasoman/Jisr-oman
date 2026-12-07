@@ -1,133 +1,26 @@
 <!doctype html><html lang="ar" dir="rtl"><head><meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="robots" content="noindex">
-<title>متجر تجريبي | جسر عُمان</title>
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>متجر تجريبي</title><meta name="theme-color" content="#12344D">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;600&family=Readex+Pro:wght@500;600;700&display=swap">
-<style>
-:root{--p:#7A4B32;--a:#E9A23B;--bg:#FFF9F3;--ink:#211A16;--mu:#7A6F68;--line:#EEE5DC}
-*{box-sizing:border-box;margin:0;padding:0;min-width:0}
-body{font:400 15.5px/1.7 "IBM Plex Sans Arabic",system-ui,sans-serif;background:var(--bg);color:var(--ink);-webkit-font-smoothing:antialiased;padding-bottom:90px}
-h1,h2,h3,b{font-family:"Readex Pro","IBM Plex Sans Arabic",sans-serif}
-button,input,select,textarea{font:inherit;color:inherit}
-button{cursor:pointer}
-.wrap{max-width:960px;margin:0 auto;padding:0 16px}
-.demo{background:#12344D;color:#fff;font-size:12.5px;text-align:center;padding:7px 12px}.demo a{color:#E8A93A;font-weight:600;margin-inline-start:6px}
-header{position:sticky;top:0;z-index:20;background:#fffffff0;backdrop-filter:blur(10px);border-bottom:1px solid var(--line)}
-header .wrap{display:flex;align-items:center;gap:12px;height:66px}
-.lg{width:42px;height:42px;border-radius:50%;background:var(--p);color:#fff;display:flex;align-items:center;justify-content:center;font:700 19px "Readex Pro";overflow:hidden;flex:none}.lg img{width:100%;height:100%;object-fit:cover}
-.nm b{display:block;font-size:17px;color:var(--p);line-height:1.2}.nm small{font-size:12px;color:var(--mu)}
-.cartb{margin-inline-start:auto;position:relative;width:46px;height:46px;border-radius:14px;border:1px solid var(--line);background:#fff;display:flex;align-items:center;justify-content:center}
-.cartb em{position:absolute;top:-6px;left:-6px;min-width:22px;height:22px;border-radius:11px;background:var(--a);color:#fff;font:700 12px/22px "Readex Pro";font-style:normal;text-align:center;padding:0 5px}
-svg.ic{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
-.hero{margin:16px 0 6px;border-radius:22px;background:var(--p);color:#fff;padding:28px 22px;position:relative;overflow:hidden}
-.hero h1{font-size:clamp(24px,5vw,34px);margin-bottom:6px}.hero p{opacity:.85}
-.hero:after{content:"";position:absolute;left:-40px;bottom:-60px;width:200px;height:200px;border-radius:50%;background:var(--a);opacity:.35}
-.cats{display:flex;gap:8px;overflow-x:auto;padding:14px 0 6px;scrollbar-width:none}.cats::-webkit-scrollbar{display:none}
-.cats button{flex:none;border:1px solid var(--line);background:#fff;border-radius:999px;padding:8px 16px;font-size:14px;min-height:40px}
-.cats button.on{background:var(--p);border-color:var(--p);color:#fff}
-.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:12px;padding:8px 0 20px}
-.pc{background:#fff;border-radius:18px;overflow:hidden;box-shadow:0 1px 0 var(--line),0 10px 26px -20px #0005;display:flex;flex-direction:column;text-align:start;border:0;padding:0}
-.pc .im{aspect-ratio:1;background:linear-gradient(160deg,#fff,#F5ECE3);display:flex;align-items:center;justify-content:center}
-.pc .im svg{width:76%;height:76%}.pc .im img{width:100%;height:100%;object-fit:cover}
-.pc .b{padding:10px 12px 12px;display:flex;flex-direction:column;gap:4px;flex:1}
-.pc b{font-size:14.5px;line-height:1.4}.pc .pr{margin-top:auto;display:flex;align-items:center;justify-content:space-between}
-.pc strong{color:var(--p);font:700 15px "Readex Pro"}.pc .pl{width:34px;height:34px;border-radius:10px;background:var(--p);color:#fff;display:flex;align-items:center;justify-content:center;font-size:20px}
-.note{font-size:12px;color:var(--mu);text-align:center;padding:4px 0 18px}
-/* sheets */
-.ov{position:fixed;inset:0;background:#0007;z-index:50;display:none}.ov.on{display:block}
-.sh{position:fixed;left:0;right:0;bottom:0;z-index:60;background:#fff;border-radius:24px 24px 0 0;max-height:92vh;overflow:auto;transform:translateY(105%);transition:transform .28s ease;max-width:640px;margin:0 auto}
-.sh.on{transform:none}
-.sh .hd{position:sticky;top:0;background:#fff;display:flex;align-items:center;justify-content:space-between;padding:16px 18px;border-bottom:1px solid var(--line);z-index:2}
-.sh .hd h3{font-size:17px}.x{border:0;background:#F4EFEA;width:38px;height:38px;border-radius:50%;font-size:20px}
-.sh .bd{padding:16px 18px 24px}
-.pim{aspect-ratio:16/10;border-radius:18px;background:linear-gradient(160deg,#fff,#F5ECE3);display:flex;align-items:center;justify-content:center;overflow:hidden;margin-bottom:14px}.pim svg{height:86%}.pim img{width:100%;height:100%;object-fit:cover}
-.lbl{display:block;font:600 13.5px "Readex Pro";margin:14px 0 8px}
-.chips{display:flex;flex-wrap:wrap;gap:8px}.chips button{border:1.5px solid var(--line);background:#fff;border-radius:12px;padding:9px 14px;font-size:14px}.chips button.on{border-color:var(--p);background:#F7EEE7;font-weight:600}
-.qty{display:inline-flex;align-items:center;border:1.5px solid var(--line);border-radius:12px;overflow:hidden}.qty button{width:44px;height:44px;border:0;background:#fff;font-size:20px}.qty input{width:56px;text-align:center;border:0;font:600 16px "Readex Pro"}
-.btn{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;min-height:52px;border:0;border-radius:14px;background:var(--p);color:#fff;font:600 16px "Readex Pro";margin-top:18px}
-.btn.wa{background:#1FA855}.btn:disabled{opacity:.5}
-.ci{display:flex;gap:12px;align-items:center;padding:12px 0;border-bottom:1px solid var(--line)}
-.ci .t{width:58px;height:58px;border-radius:12px;background:#F5ECE3;flex:none;display:flex;align-items:center;justify-content:center;overflow:hidden}.ci .t svg{width:90%}.ci .t img{width:100%;height:100%;object-fit:cover}
-.ci .m{flex:1}.ci b{font-size:14px;display:block}.ci small{color:var(--mu);font-size:12.5px}
-.ci .qty button{width:34px;height:34px;font-size:17px}.ci .qty input{width:36px;font-size:14px}
-.sum{background:#FBF6F1;border-radius:14px;padding:12px 14px;margin-top:14px;font-size:14.5px}.sum div{display:flex;justify-content:space-between;padding:3px 0}.sum .tt{font:700 16px "Readex Pro";color:var(--p);border-top:1px dashed var(--line);margin-top:6px;padding-top:8px}
-.in{width:100%;border:1.5px solid var(--line);border-radius:12px;padding:12px 14px;font-size:16px;background:#fff;min-height:48px}.in:focus{outline:0;border-color:var(--p)}
-.empty{text-align:center;color:var(--mu);padding:40px 0}
-.bar{position:fixed;bottom:14px;left:14px;right:14px;z-index:30;max-width:600px;margin:0 auto;background:#211A16;color:#fff;border-radius:16px;padding:10px 10px 10px 16px;display:none;align-items:center;justify-content:space-between;box-shadow:0 14px 30px -10px #0008}
-.bar.on{display:flex}.bar button{border:0;background:var(--a);color:#211A16;border-radius:12px;padding:10px 16px;font:700 14.5px "Readex Pro"}
-.ok{text-align:center;padding:30px 10px}.ok i{display:flex;width:80px;height:80px;margin:0 auto 14px;border-radius:50%;background:#E7F6EC;color:#1FA855;align-items:center;justify-content:center}.ok i svg{width:40px;height:40px;stroke-width:2.4}
-footer{text-align:center;color:var(--mu);font-size:12.5px;padding:10px 0 20px}footer a{color:var(--p);font-weight:600}
-#toast{position:fixed;bottom:90px;left:50%;transform:translateX(-50%) translateY(20px);opacity:0;background:#211A16;color:#fff;padding:10px 16px;border-radius:12px;font-size:14px;z-index:99;transition:.25s;pointer-events:none}#toast.on{opacity:1;transform:translateX(-50%)}
-@media (prefers-reduced-motion:reduce){*{transition:none!important}}
-</style></head><body>
-<div class="demo">هذا متجر تجريبي من جسر عُمان · المنتجات والأسعار للتوضيح<a href="admin.html">جرّب لوحة التحكم ←</a></div>
-<header><div class="wrap"><div class="lg" id="lg"></div><div class="nm"><b id="sn"></b><small id="st"></small></div>
- <button class="cartb" id="cartb" aria-label="السلة"><svg class="ic" viewBox="0 0 24 24"><path d="M3 4h2l2.4 11h11L21 7H6.2"/><circle cx="9" cy="19" r="1.4"/><circle cx="18" cy="19" r="1.4"/></svg><em id="cc" hidden>0</em></button></div></header>
+<link rel="stylesheet" href="/app/store.css?v=1">
+</head><body>
+<div class="pv" id="pv" style="display:none">معاينة: الطلبات والبيانات هنا تجريبية وتُحفظ على هذا الجهاز فقط</div>
+<div class="notice" id="notice" style="display:none"></div>
+<header class="hd"><div class="wrap"><div class="brand" id="brand"></div>
+ <button class="ib" data-act="track" aria-label="تتبع الطلب"><svg viewBox="0 0 24 24"><path d="M3 7h11v9H3zM14 10h4l3 3v3h-7"/><circle cx="7" cy="18" r="1.8"/><circle cx="17" cy="18" r="1.8"/></svg></button>
+ <button class="ib" data-act="cart" aria-label="السلة"><svg viewBox="0 0 24 24"><path d="M3 4h2l2.4 11h11L21 7H6.2"/><circle cx="9" cy="19.5" r="1.4"/><circle cx="17" cy="19.5" r="1.4"/></svg><i id="cnt" style="display:none">0</i></button>
+</div></header>
 <main class="wrap">
- <section class="hero"><h1 id="bt"></h1><p id="bx"></p></section>
- <nav class="cats" id="cats"></nav>
- <section class="grid" id="grid"></section>
+ <section class="banner" id="banner"></section>
+ <nav class="chips" id="cats"></nav>
+ <div class="sec-t"><h2 id="gt">كل المنتجات</h2></div>
+ <div class="grid" id="grid"></div>
 </main>
-<footer>صُمّم بواسطة <a href="https://jisroman.com">جسر عُمان</a></footer>
-<div class="bar" id="bar"><span id="bars"></span><button id="barb">إتمام الطلب</button></div>
+<footer class="ft"><div class="wrap"><span id="fname"></span><span id="ftl"></span><span class="made">صُمّم بواسطة <a href="https://jisroman.com" target="_blank" rel="noopener">جسر عُمان</a></span></div></footer>
 <div class="ov" id="ov"></div>
-<div class="sh" id="psh"></div>
-<div class="sh" id="csh"></div>
-<script src="core.js"></script>
-<script>{
-const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)],E=J.esc,M=J.money;
-let C,CAT='الكل',cart=J.get('jdemo:cart')||[];
-const cur=()=>C.currency||'ر.ع';
-const saveCart=()=>{J.set('jdemo:cart',cart);drawBar()};
-const prod=id=>C.products.find(p=>p.id===id);
-function drawHead(){J.theme(C);$('#lg').innerHTML=J.logo(C);$('#sn').textContent=C.name;$('#st').textContent=C.tagline;$('#bt').textContent=C.banner.title;$('#bx').textContent=C.banner.text;document.title=C.name+' | متجر تجريبي'}
-function drawCats(){$('#cats').innerHTML=['الكل',...C.categories].map(c=>`<button class="${c===CAT?'on':''}" data-c="${E(c)}">${E(c)}</button>`).join('')}
-function drawGrid(){const L=C.products.filter(p=>p.on&&(CAT==='الكل'||p.cat===CAT));
- $('#grid').innerHTML=L.length?L.map(p=>`<button class="pc" data-p="${p.id}"><div class="im">${J.img(p)}</div><div class="b"><b>${E(p.name)}</b><div class="pr"><strong>${M(p.price)} ${cur()}</strong><span class="pl">+</span></div></div></button>`).join(''):'<p class="empty">لا توجد منتجات في هذا القسم</p>'}
-function drawBar(){const n=cart.reduce((a,i)=>a+i.q,0),t=cart.reduce((a,i)=>a+i.q*i.p,0);$('#cc').hidden=!n;$('#cc').textContent=n;$('#bar').classList.toggle('on',n>0);$('#bars').textContent=`${n} منتج · ${M(t)} ${cur()}`}
-function sheetOpen(id){$$('.sh').forEach(s=>s.classList.toggle('on',s.id===id));$('#ov').classList.add('on');document.body.style.overflow='hidden'}
-function sheetClose(){$$('.sh').forEach(s=>s.classList.remove('on'));$('#ov').classList.remove('on');document.body.style.overflow=''}
-$('#ov').onclick=sheetClose;
-function openP(id){const p=prod(id);let opt=p.opts&&p.opts.length?0:-1,q=p.min||1;
- const draw=()=>{const price=opt>=0?p.opts[opt].p:p.price;
-  $('#psh').innerHTML=`<div class="hd"><h3>${E(p.name)}</h3><button class="x" data-x>×</button></div><div class="bd"><div class="pim">${J.img(p)}</div><p style="color:var(--mu)">${E(p.desc||'')}</p>
-  ${opt>=0?`<span class="lbl">اختر</span><div class="chips">${p.opts.map((o,i)=>`<button class="${i===opt?'on':''}" data-o="${i}">${E(o.n)} · ${M(o.p)}</button>`).join('')}</div>`:''}
-  <span class="lbl">الكمية${p.min?` (الحد الأدنى ${p.min})`:''}</span><div class="qty"><button data-q="1">+</button><input id="pq" inputmode="numeric" value="${q}"><button data-q="-1">−</button></div>
-  <button class="btn" id="add">أضف للسلة · ${M(price*q)} ${cur()}</button></div>`;
-  $('#psh [data-x]').onclick=sheetClose;
-  $$('#psh [data-o]').forEach(b=>b.onclick=()=>{opt=+b.dataset.o;draw()});
-  $$('#psh [data-q]').forEach(b=>b.onclick=()=>{q=Math.max(p.min||1,q+ +b.dataset.q);draw()});
-  $('#pq').onchange=e=>{q=Math.max(p.min||1,parseInt(e.target.value)||1);draw()};
-  $('#add').onclick=()=>{const name=p.name+(opt>=0?` (${p.opts[opt].n})`:''),k=p.id+':'+opt,ex=cart.find(i=>i.k===k);if(ex)ex.q+=q;else cart.push({k,id:p.id,n:name,p:price,q});saveCart();sheetClose();alertBox('أضيف للسلة ✓')}};
- draw();sheetOpen('psh')}
-function openCart(step){const t=cart.reduce((a,i)=>a+i.q*i.p,0);
- if(step==='form'){const D=C.delivery||[];
-  $('#csh').innerHTML=`<div class="hd"><h3>بيانات الطلب</h3><button class="x" data-x>×</button></div><form class="bd" id="cf">
-  <label class="lbl" for="on">الاسم</label><input class="in" id="on" required autocomplete="name">
-  <label class="lbl" for="op">رقم الهاتف</label><input class="in" id="op" required inputmode="tel" dir="ltr" placeholder="9xxxxxxx">
-  <label class="lbl" for="ow">الولاية / طريقة الاستلام</label><select class="in" id="ow" required><option value="">اختر</option>${D.map((d,i)=>`<option value="${i}">${E(d[0])}${d[1]?` · توصيل ${M(d[1])}`:''}</option>`).join('')}</select>
-  <label class="lbl" for="oa">العنوان أو ملاحظات</label><textarea class="in" id="oa" rows="2"></textarea>
-  <div class="sum"><div><span>المنتجات</span><span>${M(t)}</span></div><div><span>التوصيل</span><span id="fee">—</span></div><div class="tt"><span>المجموع</span><span id="tot">${M(t)} ${cur()}</span></div></div>
-  <button class="btn wa" type="submit"><svg class="ic" viewBox="0 0 24 24"><path d="M4 20l1.3-4A8 8 0 1 1 8 18.7z"/></svg>إرسال الطلب عبر واتساب</button></form>`;
-  $('#csh [data-x]').onclick=sheetClose;
-  $('#ow').onchange=e=>{const d=D[e.target.value];$('#fee').textContent=d?M(d[1]):'—';$('#tot').textContent=M(t+(d?d[1]:0))+' '+cur()};
-  $('#cf').onsubmit=e=>{e.preventDefault();const d=D[$('#ow').value],fee=d?d[1]:0,ref='D'+Date.now().toString(36).slice(-5).toUpperCase();
-   const o={ref,at:new Date().toISOString(),name:$('#on').value.trim(),phone:$('#op').value.trim(),wilaya:d?d[0]:'',fee,note:$('#oa').value.trim(),items:cart.map(i=>({n:i.n,q:i.q,p:i.p})),total:t+fee,status:'جديد'};
-   const os=J.orders();os.unshift(o);J.saveOrders(os);
-   const msg=[`طلب جديد من ${C.name} 🛍️`,`رقم الطلب: ${ref}`,'',...o.items.map(i=>`• ${i.n} × ${i.q} = ${M(i.p*i.q)}`),'',`التوصيل (${o.wilaya}): ${M(fee)}`,`المجموع: ${M(o.total)} ${cur()}`,'',`الاسم: ${o.name}`,`الهاتف: ${o.phone}`,o.note?`ملاحظات: ${o.note}`:''].filter((x,i,a)=>x!==''||a[i-1]!=='').join('\n');
-   window.open(`https://wa.me/${C.whatsapp}?text=${encodeURIComponent(msg)}`,'_blank');
-   cart=[];saveCart();
-   $('#csh').innerHTML=`<div class="hd"><h3>تم</h3><button class="x" data-x>×</button></div><div class="bd ok"><i><svg class="ic" viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></i><h3>تم تسجيل طلبك ${E(ref)}</h3><p style="color:var(--mu);margin-top:6px">أكمل الإرسال في واتساب ليصل طلبك للمتجر.</p><button class="btn" data-x>العودة للمتجر</button></div>`;
-   $$('#csh [data-x]').forEach(b=>b.onclick=sheetClose)};
-  sheetOpen('csh');return}
- $('#csh').innerHTML=`<div class="hd"><h3>السلة</h3><button class="x" data-x>×</button></div><div class="bd">${cart.length?cart.map((i,k)=>{const p=prod(i.id)||{};return `<div class="ci"><div class="t">${J.img(p)}</div><div class="m"><b>${E(i.n)}</b><small>${M(i.p)} × ${i.q}</small></div><div class="qty"><button data-cq="${k}" data-d="1">+</button><input value="${i.q}" readonly><button data-cq="${k}" data-d="-1">−</button></div></div>`}).join('')+
-  `<div class="sum"><div class="tt"><span>المجموع</span><span>${M(t)} ${cur()}</span></div></div><button class="btn" id="go">متابعة</button>`:'<p class="empty">السلة فارغة</p>'}</div>`;
- $('#csh [data-x]').onclick=sheetClose;
- $$('#csh [data-cq]').forEach(b=>b.onclick=()=>{const i=cart[b.dataset.cq],p=prod(i.id)||{};i.q+=+b.dataset.d;if(i.q<(p.min||1))cart.splice(b.dataset.cq,1);saveCart();openCart()});
- const g=$('#go');if(g)g.onclick=()=>openCart('form');sheetOpen('csh')}
-$('#cats').onclick=e=>{const b=e.target.closest('[data-c]');if(b){CAT=b.dataset.c;drawCats();drawGrid()}};
-$('#grid').onclick=e=>{const b=e.target.closest('[data-p]');if(b)openP(b.dataset.p)};
-$('#cartb').onclick=()=>openCart();$('#barb').onclick=()=>openCart();
-J.load().then(c=>{C=c;cart=cart.filter(i=>prod(i.id));drawHead();drawCats();drawGrid();drawBar()});
-}</script></body></html>
+<div class="sheet" id="sh" role="dialog" aria-modal="true"><div class="sh-h"><b id="sh-t"></b><button class="x" id="shx" aria-label="إغلاق">×</button></div><div class="sh-b" id="sh-b"></div><div class="sh-f" id="sh-f"></div></div>
+<div class="toast" id="toast"></div>
+<script>window.JISR={store:'demo',demoName:'متجر تجريبي'};</script>
+<script src="/app/config.js?v=1"></script><script src="/app/core.js?v=1"></script><script src="/app/api.js?v=1"></script><script src="/app/store.js?v=1"></script>
+</body></html>

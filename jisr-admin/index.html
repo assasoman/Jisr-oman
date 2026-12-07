@@ -1,0 +1,36 @@
+<!doctype html><html lang="ar" dir="rtl"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1"><title>إدارة متاجر جسر عُمان</title><meta name="robots" content="noindex">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;600&family=Readex+Pro:wght@500;600;700&display=swap">
+<link rel="stylesheet" href="/app/store.css?v=1"><link rel="stylesheet" href="/app/admin.css?v=1">
+<style>.main{max-width:860px;margin:auto}.ok{background:#E3F3F0;border-radius:14px;padding:14px;margin-top:12px;font-size:14px;line-height:1.9}</style>
+</head><body class="adm"><main class="main">
+<div class="top"><h1>متاجر جسر عُمان</h1><div class="acts"><button class="sbtn alt" id="out" style="display:none">خروج</button></div></div>
+<div id="v"></div></main><div class="toast" id="toast"></div>
+<script src="/app/config.js?v=1"></script>
+<script>
+var $=function(s){return document.querySelector(s)},esc=function(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})};
+function toast(t){var e=$('#toast');e.textContent=t;e.classList.add('on');setTimeout(function(){e.classList.remove('on')},2600)}
+function key(){try{return localStorage.getItem('jisr:master')||''}catch(e){return''}}
+function call(a,p){p=p||{};p.a=a;p.master=key();return fetch(JISR_API,{method:'POST',body:JSON.stringify(p),headers:{'Content-Type':'text/plain;charset=utf-8'}}).then(function(r){return r.json()}).then(function(j){if(!j.ok)throw new Error(j.error);return j.data})}
+function login(){
+  $('#out').style.display='none';
+  if(!window.JISR_API){$('#v').innerHTML='<div class="card">لم يتم ربط السكربت بعد. بعد نشر السكربت يُضاف رابطه في <b dir="ltr">app/config.js</b>.</div>';return}
+  $('#v').innerHTML='<form class="card f" id="lf" onsubmit="return false"><label>المفتاح الرئيسي<input name="k" type="password" required dir="ltr"></label><button class="btn" id="lb">دخول</button></form>';
+  $('#lb').onclick=function(){var f=$('#lf');if(!f.reportValidity())return;localStorage.setItem('jisr:master',f.k.value.trim());list()}
+}
+function list(){
+  call('masterList').then(function(L){
+    $('#out').style.display='';
+    $('#v').innerHTML='<div class="card"><h3>متجر جديد</h3><form class="f" id="cf" onsubmit="return false"><div class="two"><label>اسم المتجر<input name="name" required></label><label>رابط المتجر (إنجليزي)<input name="slug" required dir="ltr" pattern="[a-z0-9-]{2,30}" placeholder="rim-sweets"></label></div><div class="two"><label>كلمة مرور لوحة التحكم<input name="pass" required minlength="6" dir="ltr"></label><label>واتساب الطلبات<input name="whatsapp" dir="ltr" placeholder="968XXXXXXXX"></label></div><label>بريد إشعارات الطلبات<input name="email" type="email" dir="ltr"></label><button class="btn" id="cb">إنشاء المتجر</button></form><div id="res"></div></div>'+
+      '<div class="card" style="margin-top:14px"><h3>المتاجر ('+L.length+')</h3>'+(L.length?L.map(function(s){return '<div class="li"><div class="t"><b>'+esc(s.name)+'</b><small dir="ltr" style="display:block;text-align:right">jisroman.com/'+esc(s.slug)+'/ · '+esc(s.created)+'</small></div><a class="sbtn alt" href="/'+esc(s.slug)+'/" target="_blank">المتجر</a><a class="sbtn alt" href="/'+esc(s.slug)+'/admin" target="_blank">اللوحة</a><a class="sbtn alt" href="'+esc(s.sheet)+'" target="_blank">الشيت</a><button class="sbtn red" data-rp="'+esc(s.slug)+'">كلمة المرور</button></div>'}).join(''):'<p style="color:var(--mu)">لا توجد متاجر بعد</p>')+'</div>';
+    $('#cb').onclick=function(){var f=$('#cf');if(!f.reportValidity())return;var b=this;b.disabled=true;b.textContent='جارٍ الإنشاء…';
+      call('masterCreate',{name:f.name.value.trim(),slug:f.slug.value.trim().toLowerCase(),pass:f.pass.value,whatsapp:f.whatsapp.value,email:f.email.value}).then(function(r){
+        $('#res').innerHTML='<div class="ok">تم إنشاء المتجر ✅<br>المتجر: <a href="/'+r.slug+'/" target="_blank" dir="ltr">jisroman.com/'+r.slug+'/</a><br>لوحة التحكم: <a href="/'+r.slug+'/admin" target="_blank" dir="ltr">jisroman.com/'+r.slug+'/admin</a></div>';setTimeout(list,4000)
+      }).catch(function(e){toast(e.message);b.disabled=false;b.textContent='إنشاء المتجر'})};
+    document.querySelectorAll('[data-rp]').forEach(function(b){b.onclick=function(){var p=prompt('كلمة المرور الجديدة لمتجر '+b.dataset.rp+' (6 أحرف على الأقل)');if(!p)return;call('masterPass',{slug:b.dataset.rp,pass:p}).then(function(){toast('تم تغيير كلمة المرور')}).catch(function(e){toast(e.message)})}});
+  }).catch(function(e){toast(e.message);localStorage.removeItem('jisr:master');login()});
+}
+$('#out').onclick=function(){localStorage.removeItem('jisr:master');login()};
+key()?list():login();
+</script></body></html>

@@ -1,0 +1,26 @@
+<!doctype html><html lang="ar" dir="rtl"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>{{NAME}}</title><meta name="theme-color" content="#12344D">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;600&family=Readex+Pro:wght@500;600;700&display=swap">
+<link rel="stylesheet" href="/app/store.css?v=1">
+</head><body>
+<div class="pv" id="pv" style="display:none">معاينة: الطلبات والبيانات هنا تجريبية وتُحفظ على هذا الجهاز فقط</div>
+<div class="notice" id="notice" style="display:none"></div>
+<header class="hd"><div class="wrap"><div class="brand" id="brand"></div>
+ <button class="ib" data-act="track" aria-label="تتبع الطلب"><svg viewBox="0 0 24 24"><path d="M3 7h11v9H3zM14 10h4l3 3v3h-7"/><circle cx="7" cy="18" r="1.8"/><circle cx="17" cy="18" r="1.8"/></svg></button>
+ <button class="ib" data-act="cart" aria-label="السلة"><svg viewBox="0 0 24 24"><path d="M3 4h2l2.4 11h11L21 7H6.2"/><circle cx="9" cy="19.5" r="1.4"/><circle cx="17" cy="19.5" r="1.4"/></svg><i id="cnt" style="display:none">0</i></button>
+</div></header>
+<main class="wrap">
+ <section class="banner" id="banner"></section>
+ <nav class="chips" id="cats"></nav>
+ <div class="sec-t"><h2 id="gt">كل المنتجات</h2></div>
+ <div class="grid" id="grid"></div>
+</main>
+<footer class="ft"><div class="wrap"><span id="fname"></span><span id="ftl"></span><span class="made">صُمّم بواسطة <a href="https://jisroman.com" target="_blank" rel="noopener">جسر عُمان</a></span></div></footer>
+<div class="ov" id="ov"></div>
+<div class="sheet" id="sh" role="dialog" aria-modal="true"><div class="sh-h"><b id="sh-t"></b><button class="x" id="shx" aria-label="إغلاق">×</button></div><div class="sh-b" id="sh-b"></div><div class="sh-f" id="sh-f"></div></div>
+<div class="toast" id="toast"></div>
+<script>window.JISR={store:'{{SLUG}}',demoName:'{{NAME}}'};</script>
+<script src="/app/config.js?v=1"></script><script src="/app/core.js?v=1"></script><script src="/app/api.js?v=1"></script><script src="/app/store.js?v=1"></script>
+</body></html>
