@@ -1,7 +1,7 @@
 /* Jisr Oman — client API. Uses the Apps Script backend when JISR_API is set,
    otherwise a local preview backend (data kept in this browser only). */
 (function () {
-  var cfg = window.JISR || {}, store = cfg.store || 'demo', API = window.JISR_API || '';
+  var cfg = window.JISR || {}, store = cfg.store || 'demo', API = cfg.preview ? '' : (window.JISR_API || '');
   var TK = 'jisr:' + store + ':token';
   function token() { try { return localStorage.getItem(TK) || ''; } catch (e) { return ''; } }
   function setToken(t) { try { t ? localStorage.setItem(TK, t) : localStorage.removeItem(TK); } catch (e) { } }
