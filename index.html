@@ -1,0 +1,111 @@
+<!doctype html><html lang="ar" dir="rtl"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+
+<title>جسر عُمان | تصميم متاجر إلكترونية</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;600&family=Readex+Pro:wght@500;600;700&display=swap">
+<style>
+/* VOICE: هادي وواثق، مثل مكتب تصميم محترف · IDEA: جسر يوصل التاجرة بزبائنها · COLOUR: كحلي + فيروزي + ذهبي على أبيض دافي · TYPE: Readex Pro للعناوين، IBM Plex Sans Arabic للنص · LAYOUT: عمود واحد مرتب، مسافات واسعة، بدون زحمة */
+:root{--n:#12344D;--n2:#0B2436;--t:#0F9D8A;--tl:#E3F3F0;--g:#E8A93A;--ink:#14212B;--mu:#5F6B75;--line:#E7E3DA;--bg:#FBFAF7;--card:#fff}
+*{box-sizing:border-box;margin:0;padding:0;min-width:0}
+body{font:400 15.5px/1.75 "IBM Plex Sans Arabic",system-ui,sans-serif;background:var(--bg);color:var(--ink);-webkit-font-smoothing:antialiased}
+h1,h2,h3{font-family:"Readex Pro","IBM Plex Sans Arabic",sans-serif;color:var(--n);line-height:1.25;text-wrap:balance}
+button,input,textarea{font:inherit;color:inherit}a{color:inherit;text-decoration:none}
+svg.ic{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+@media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+.demo{position:sticky;top:0;z-index:50;background:var(--n2);display:flex;gap:6px;overflow-x:auto;padding:8px 12px;scrollbar-width:none}
+.demo::-webkit-scrollbar{display:none}
+.demo button{flex:none;border:0;border-radius:8px;padding:6px 12px;font-size:12.5px;background:transparent;color:#ffffffb0;cursor:pointer}
+.demo button.on{background:#ffffff1c;color:#fff}
+.scr{display:none}.scr.on{display:block}
+.wrap{max-width:540px;margin:0 auto}
+.logo{display:flex;align-items:center;gap:9px}
+.logo svg{width:36px;height:36px;flex:none}
+.logo b{font:700 18px/1 "Readex Pro",sans-serif;color:var(--n)}.logo small{display:block;font:500 9.5px/1 "Readex Pro";letter-spacing:2px;color:var(--t);margin-top:4px}
+.btn{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;min-height:52px;border:0;border-radius:12px;font:600 15.5px "Readex Pro",sans-serif;cursor:pointer}
+.btn.n{background:var(--n);color:#fff}.btn.g{background:var(--g);color:var(--n2)}.btn.l{background:#fff;border:1px solid var(--line);color:var(--n)}
+.btn:focus-visible,.in:focus-visible{outline:3px solid #0F9D8A55;outline-offset:2px}
+</style></head><body>
+
+
+<!-- ========== LANDING ========== -->
+<style>
+.top{display:flex;align-items:center;justify-content:space-between;padding:16px 20px}
+.top a{font:600 13px "Readex Pro";color:var(--n);padding:9px 14px;border-radius:10px;border:1px solid var(--line);background:#fff}
+.hero{padding:28px 20px 34px}
+.eyebrow{font-size:13px;color:var(--t);font-weight:600;margin-bottom:12px;display:flex;align-items:center;gap:8px}
+.eyebrow:before{content:"";width:18px;height:2px;background:var(--g)}
+.hero h1{font-size:clamp(30px,8.5vw,40px);margin-bottom:14px}
+.hero p{color:var(--mu);font-size:16px;max-width:34em;margin-bottom:24px}
+.url{display:flex;align-items:center;justify-content:center;direction:ltr;font:600 14px "Readex Pro";color:var(--mu);margin-top:14px}
+.url b{color:var(--t)}
+.art{margin:6px 20px 0;border-radius:20px;background:var(--n);overflow:hidden;position:relative;aspect-ratio:16/9}
+.art svg{position:absolute;inset:0;width:100%;height:100%}
+.band{padding:40px 20px 8px}
+.band h2{font-size:22px;margin-bottom:20px}
+.steps{counter-reset:s}
+.st{display:grid;grid-template-columns:40px 1fr;gap:14px;padding:16px 0;border-top:1px solid var(--line)}
+.st:last-child{border-bottom:1px solid var(--line)}
+.st:before{counter-increment:s;content:counter(s,arabic-indic);font:700 15px "Readex Pro";color:var(--n);width:40px;height:40px;border-radius:50%;border:1.5px solid var(--n);display:flex;align-items:center;justify-content:center}
+.st b{display:block;font:600 16px "Readex Pro";color:var(--n);margin-bottom:2px}.st span{color:var(--mu);font-size:14.5px}
+.get{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.gi{background:var(--card);border-radius:14px;padding:16px;box-shadow:0 1px 0 var(--line),0 8px 24px -18px #12344D40}
+.gi i{display:inline-flex;width:38px;height:38px;border-radius:10px;background:var(--tl);color:var(--t);align-items:center;justify-content:center;margin-bottom:10px}
+.gi b{display:block;font:600 14.5px "Readex Pro";color:var(--n)}.gi span{font-size:13px;color:var(--mu);line-height:1.6}
+.work{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.wk{border-radius:14px;overflow:hidden;background:#fff;box-shadow:0 1px 0 var(--line),0 8px 24px -18px #12344D40}
+.wk .c{height:92px;display:flex;align-items:center;justify-content:center}
+.wk .c img{width:60px;height:60px;border-radius:50%;background:#fff;box-shadow:0 4px 14px #0003}
+.wk .c span{width:60px;height:60px;border-radius:50%;background:#fff;display:flex;align-items:center;justify-content:center;font:700 22px "Readex Pro";color:#E84A84;box-shadow:0 4px 14px #0002}
+.wk div.t{padding:10px 12px 12px}.wk b{display:block;font:600 14px "Readex Pro";color:var(--n)}.wk small{display:block;font-size:12px;color:var(--mu)}
+.wl{border-top:1px solid var(--line)}
+.wr{display:flex;align-items:center;gap:12px;padding:16px 4px;border-bottom:1px solid var(--line)}
+.wr div{flex:1}.wr b{display:block;font:600 16px "Readex Pro";color:var(--n)}.wr span{display:block;font-size:13.5px;color:var(--mu)}
+.wr small{display:block;margin-top:4px;font:600 13px "Readex Pro";color:var(--t)}.wr svg{color:var(--mu);flex:none}
+.price{margin:36px 20px 0;padding:16px 18px;border-radius:14px;background:var(--tl);color:var(--n);font-size:14.5px;display:flex;gap:12px;align-items:flex-start}
+.price svg{color:var(--t);flex:none;margin-top:3px}
+.cta{margin:36px 20px 0;padding:28px 22px;border-radius:20px;background:var(--n);color:#fff;text-align:center}
+.cta h2{color:#fff;font-size:22px;margin-bottom:6px}.cta p{opacity:.8;font-size:14.5px;margin-bottom:18px}
+.foot{display:flex;flex-direction:column;align-items:center;gap:8px;padding:32px 0 40px;color:var(--mu);font-size:12.5px}
+</style>
+<section id="land"><div class="wrap">
+ <div class="top"><div class="logo lg"></div><a href="https://wa.me/96892079057?text=%D8%A7%D9%84%D8%B3%D9%84%D8%A7%D9%85%20%D8%B9%D9%84%D9%8A%D9%83%D9%85%D8%8C%20%D8%A3%D8%B1%D8%BA%D8%A8%20%D9%81%D9%8A%20%D8%AA%D8%B5%D9%85%D9%8A%D9%85%20%D9%85%D8%AA%D8%AC%D8%B1%20%D8%A5%D9%84%D9%83%D8%AA%D8%B1%D9%88%D9%86%D9%8A.%0A%D8%A7%D8%B3%D9%85%20%D8%A7%D9%84%D8%AD%D8%B3%D8%A7%D8%A8%3A%0A%D8%B1%D9%82%D9%85%20%D8%A7%D9%84%D8%AA%D9%88%D8%A7%D8%B5%D9%84%3A%0A%D8%A7%D9%84%D8%AA%D9%81%D8%A7%D8%B5%D9%8A%D9%84%20%D8%A7%D9%84%D9%85%D8%B7%D9%84%D9%88%D8%A8%D8%A9%3A%0A%28%D8%B3%D8%A3%D8%B1%D8%B3%D9%84%20%D8%A7%D9%84%D8%B4%D8%B9%D8%A7%D8%B1%20%D9%81%D9%8A%20%D8%A7%D9%84%D9%85%D8%AD%D8%A7%D8%AF%D8%AB%D8%A9%29" target="_blank" rel="noopener">اطلب موقعك</a></div>
+ <div class="hero">
+  <div class="eyebrow">نصمم متجرك الإلكتروني</div>
+  <h1>نبني الجسر بين متجرك وعملائك</h1>
+  <p>أرسل لنا اسم حسابك وشعارك وتفاصيل ما تحتاجه، ونصمم لك متجرًا متكاملًا بلوحة تحكم، ثم نسلّمك الرابط لتديره بنفسك.</p>
+  <a class="btn n" href="https://wa.me/96892079057?text=%D8%A7%D9%84%D8%B3%D9%84%D8%A7%D9%85%20%D8%B9%D9%84%D9%8A%D9%83%D9%85%D8%8C%20%D8%A3%D8%B1%D8%BA%D8%A8%20%D9%81%D9%8A%20%D8%AA%D8%B5%D9%85%D9%8A%D9%85%20%D9%85%D8%AA%D8%AC%D8%B1%20%D8%A5%D9%84%D9%83%D8%AA%D8%B1%D9%88%D9%86%D9%8A.%0A%D8%A7%D8%B3%D9%85%20%D8%A7%D9%84%D8%AD%D8%B3%D8%A7%D8%A8%3A%0A%D8%B1%D9%82%D9%85%20%D8%A7%D9%84%D8%AA%D9%88%D8%A7%D8%B5%D9%84%3A%0A%D8%A7%D9%84%D8%AA%D9%81%D8%A7%D8%B5%D9%8A%D9%84%20%D8%A7%D9%84%D9%85%D8%B7%D9%84%D9%88%D8%A8%D8%A9%3A%0A%28%D8%B3%D8%A3%D8%B1%D8%B3%D9%84%20%D8%A7%D9%84%D8%B4%D8%B9%D8%A7%D8%B1%20%D9%81%D9%8A%20%D8%A7%D9%84%D9%85%D8%AD%D8%A7%D8%AF%D8%AB%D8%A9%29" target="_blank" rel="noopener">اطلب موقعك</a>
+ </div>
+ <div class="art"><svg viewBox="0 0 320 180" aria-hidden="true">
+  <defs><linearGradient id="sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#1B4A6B"/><stop offset="1" stop-color="#12344D"/></linearGradient></defs>
+  <rect width="320" height="180" fill="url(#sky)"/><circle cx="252" cy="44" r="16" fill="#E8A93A" opacity=".9"/>
+  <path d="M30 128 Q160 22 290 128" fill="none" stroke="#E8A93A" stroke-width="6" stroke-linecap="round"/>
+  <path d="M18 130h284" stroke="#fff" stroke-width="5" stroke-linecap="round"/>
+  <g stroke="#ffffffcc" stroke-width="2.5" stroke-linecap="round"><path d="M86 130V92M122 130V70M160 130V62M198 130V70M234 130V92"/></g>
+  <path d="M0 150q20-10 40 0t40 0 40 0 40 0 40 0 40 0 40 0 40 0v30H0z" fill="#0F9D8A" opacity=".85"/>
+  <rect x="40" y="102" width="34" height="26" rx="4" fill="#fff"/><path d="M36 104l21-14 21 14z" fill="#E8A93A"/>
+  <circle cx="256" cy="104" r="7" fill="#fff"/><path d="M244 128q0-14 12-14t12 14z" fill="#fff"/><circle cx="276" cy="108" r="6" fill="#fff" opacity=".8"/><path d="M266 128q0-12 10-12t10 12z" fill="#fff" opacity=".8"/><text x="265" y="142" font-size="9" text-anchor="middle" fill="#fff" font-family="Readex Pro" font-weight="700">عملاؤك</text>
+  <text x="57" y="121" font-size="9" text-anchor="middle" fill="#12344D" font-family="Readex Pro" font-weight="700">متجرك</text>
+ </svg></div>
+ <div class="band"><h2>كيف نعمل</h2><div class="steps">
+  <div class="st"><div><b>أرسل طلبك عبر واتساب</b><span>اسم الحساب، ورقم التواصل، والشعار، والتفاصيل</span></div></div>
+  <div class="st"><div><b>نتفق ونصمم</b><span>نتواصل معك، ونعرض عليك التصميم قبل التسليم</span></div></div>
+  <div class="st"><div><b>نسلّمك المتجر</b><span>رابط متجرك ولوحة التحكم ودليل استخدام مختصر</span></div></div>
+ </div></div>
+ <div class="band"><h2>ما الذي تستلمه؟</h2><div class="get" id="get"></div></div>
+  <div class="band"><h2>من أعمالنا</h2><div class="wl">
+  <a class="wr" href="https://assas-oman.com" target="_blank" rel="noopener"><div><b>أساس عُمان</b><span>متجر بكجات وتوزيعات بلوحة تحكم وسلة</span><small><bdi>assas-oman.com</bdi> (نطاق خاص)</small></div><svg class="ic" viewBox="0 0 24 24"><path d="M15 6l-6 6 6 6"/></svg></a>
+ </div></div>
+ <div class="price"><svg class="ic" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 8v5M12 16h.01"/></svg><div>رسوم التصميم تُحدَّد بعد الاطلاع على طلبك، ويُجدَّد الاشتراك سنويًا.</div></div>
+ <div class="cta"><h2>هل نبدأ بناء متجرك؟</h2><p>أرسل لنا اسم حسابك وشعارك وتفاصيل طلبك عبر واتساب</p><a class="btn g" href="https://wa.me/96892079057?text=%D8%A7%D9%84%D8%B3%D9%84%D8%A7%D9%85%20%D8%B9%D9%84%D9%8A%D9%83%D9%85%D8%8C%20%D8%A3%D8%B1%D8%BA%D8%A8%20%D9%81%D9%8A%20%D8%AA%D8%B5%D9%85%D9%8A%D9%85%20%D9%85%D8%AA%D8%AC%D8%B1%20%D8%A5%D9%84%D9%83%D8%AA%D8%B1%D9%88%D9%86%D9%8A.%0A%D8%A7%D8%B3%D9%85%20%D8%A7%D9%84%D8%AD%D8%B3%D8%A7%D8%A8%3A%0A%D8%B1%D9%82%D9%85%20%D8%A7%D9%84%D8%AA%D9%88%D8%A7%D8%B5%D9%84%3A%0A%D8%A7%D9%84%D8%AA%D9%81%D8%A7%D8%B5%D9%8A%D9%84%20%D8%A7%D9%84%D9%85%D8%B7%D9%84%D9%88%D8%A8%D8%A9%3A%0A%28%D8%B3%D8%A3%D8%B1%D8%B3%D9%84%20%D8%A7%D9%84%D8%B4%D8%B9%D8%A7%D8%B1%20%D9%81%D9%8A%20%D8%A7%D9%84%D9%85%D8%AD%D8%A7%D8%AF%D8%AB%D8%A9%29" target="_blank" rel="noopener">اطلب موقعك</a></div>
+ <div class="foot"><div class="logo lg"></div>jisroman.com</div>
+</div></section>
+
+<script>{
+const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
+const LOGO=`<svg viewBox="0 0 48 48"><rect width="48" height="48" rx="13" fill="#12344D"/><path d="M8 33 Q24 9 40 33" fill="none" stroke="#E8A93A" stroke-width="4.5" stroke-linecap="round"/><path d="M6 34h36" stroke="#fff" stroke-width="3.5" stroke-linecap="round"/><g stroke="#fff" stroke-width="2.5" stroke-linecap="round"><path d="M16 34v-8M24 34v-12M32 34v-8"/></g><path d="M9 39q3.5-2.5 7 0t7 0 7 0 7 0" fill="none" stroke="#0F9D8A" stroke-width="2.5" stroke-linecap="round"/></svg><div><b>جسر عُمان</b><small>JISR OMAN</small></div>`;
+$$('.lg').forEach(e=>e.innerHTML=LOGO);
+const I={store:'<path d="M4 9l1.5-5h13L20 9M4 9h16v11H4zM9 20v-6h6v6"/>',panel:'<rect x="3" y="4" width="18" height="16" rx="2"/><path d="M8 15v-3M12 15V9M16 15v-5"/>',cart:'<path d="M3 4h2l2.4 11h11L21 7H6.2"/><circle cx="9" cy="19" r="1.4"/><circle cx="18" cy="19" r="1.4"/>',guide:'<path d="M5 4h11l3 3v13H5z"/><path d="M9 11h6M9 15h6"/>'};
+const ic=k=>`<svg class="ic" viewBox="0 0 24 24">${I[k]}</svg>`;
+$('#get').innerHTML=[['store','متجر بهويتك','شعارك وألوانك على رابط خاص بك'],['panel','لوحة تحكم','المنتجات والطلبات والتقارير من جوالك'],['cart','سلة وطلبات','يصلك كل طلب على واتساب'],['guide','دليل استخدام','شرح مختصر لإدارة متجرك']].map(([k,t,d])=>`<div class="gi"><i>${ic(k)}</i><b>${t}</b><span>${d}</span></div>`).join('');
+}</script></body></html>
