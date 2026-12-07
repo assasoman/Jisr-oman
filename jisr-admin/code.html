@@ -1,5 +1,422 @@
 <!doctype html><html lang="ar" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex"><title>كود سكربت متاجر جسر</title>
-<style>body{margin:0;font-family:system-ui,sans-serif;background:#F3F4F6;color:#12344D}.w{max-width:900px;margin:auto;padding:18px}h1{font-size:20px}button{width:100%;height:54px;border:0;border-radius:14px;background:#12344D;color:#fff;font-size:17px;font-weight:700;margin:10px 0}textarea{width:100%;height:60vh;box-sizing:border-box;border:1px solid #ddd;border-radius:12px;padding:10px;font:12px monospace;direction:ltr;background:#fff}p{color:#5b6670;font-size:14px}</style></head>
-<body><div class="w"><h1>كود سكربت متاجر جسر عُمان</h1><p>اضغطي «نسخ الكود»، وبعدها الصقيه في صفحة السكربت بدل الكود القديم كاملًا.</p><button id="b">نسخ الكود</button><textarea id="t" readonly>جارٍ التحميل…</textarea></div>
-<script>fetch('jisr-stores.txt?v='+Date.now()).then(r=>r.text()).then(x=>{t.value=x});
-b.onclick=async()=>{try{await navigator.clipboard.writeText(t.value)}catch(e){t.focus();t.select();document.execCommand('copy')}b.textContent='تم النسخ ✅';setTimeout(()=>b.textContent='نسخ الكود',2500)}</script></body></html>
+<style>body{margin:0;font-family:system-ui,sans-serif;background:#F3F4F6;color:#12344D}.w{max-width:900px;margin:auto;padding:18px}h1{font-size:20px}button{width:100%;height:56px;border:0;border-radius:14px;background:#12344D;color:#fff;font-size:18px;font-weight:700;margin:10px 0;-webkit-appearance:none}textarea{width:100%;height:55vh;box-sizing:border-box;border:1px solid #ddd;border-radius:12px;padding:10px;font:12px monospace;direction:ltr;background:#fff}p{color:#5b6670;font-size:15px;line-height:1.7}.ok{background:#E3F3F0;color:#0B7A6B;border-radius:12px;padding:12px;display:none;font-weight:600}</style></head>
+<body><div class="w"><h1>كود سكربت متاجر جسر عُمان</h1><p>اضغطي «نسخ الكود». وإذا ما انتسخ، اضغطي مطولًا داخل المربع ← <b>Select All</b> ← <b>Copy</b>.</p>
+<button id="b" type="button">نسخ الكود</button><div class="ok" id="ok">تم نسخ الكود ✅ الصقيه الحين في صفحة السكربت.</div>
+<textarea id="t" spellcheck="false" autocapitalize="off" autocorrect="off">/* ===== Jisr Oman — stores backend (Google Apps Script) =====
+   One script serves every Jisr store. Each store gets its own Google Sheet + Drive folder.
+   First time: run `setup` once from the editor, then Deploy &gt; New deployment &gt; Web app
+   (Execute as: Me, Who has access: Anyone). */
+var P = PropertiesService.getScriptProperties();
+var TZ = &#x27;Asia/Muscat&#x27;;
+
+function setup() {
+  if (!P.getProperty(&#x27;master&#x27;)) P.setProperty(&#x27;master&#x27;, Utilities.getUuid().replace(/-/g, &#x27;&#x27;).slice(0, 14));
+  if (!P.getProperty(&#x27;secret&#x27;)) P.setProperty(&#x27;secret&#x27;, Utilities.getUuid() + Utilities.getUuid());
+  ScriptApp.getProjectTriggers().forEach(function (t) { if (t.getHandlerFunction() === &#x27;warm&#x27;) ScriptApp.deleteTrigger(t); });
+  ScriptApp.newTrigger(&#x27;warm&#x27;).timeBased().everyMinutes(5).create();
+  Logger.log(&#x27;المفتاح الرئيسي (احفظيه): &#x27; + P.getProperty(&#x27;master&#x27;));
+}
+// keeps the script awake and the store data cached so pages open fast
+function warm() {
+  var r = reg_(); Object.keys(r).forEach(function (k) { try { var db = sheetDb_(r[k]); [&#x27;settings&#x27;, &#x27;categories&#x27;, &#x27;products&#x27;, &#x27;orders&#x27;, &#x27;coupons&#x27;].forEach(function (t) { db.all(t); }); } catch (e) { } });
+}
+
+function reg_() { return JSON.parse(P.getProperty(&#x27;stores&#x27;) || &#x27;{}&#x27;); }
+function regSave_(r) { P.setProperty(&#x27;stores&#x27;, JSON.stringify(r)); }
+function sha_(s) { return Utilities.computeDigest(Utilities.DigestAlgorithm.SHA_256, s, Utilities.Charset.UTF_8).map(function (b) { return (&#x27;0&#x27; + (b &amp; 255).toString(16)).slice(-2); }).join(&#x27;&#x27;); }
+function hmac_(s) { return Utilities.base64EncodeWebSafe(Utilities.computeHmacSha256Signature(s, P.getProperty(&#x27;secret&#x27;))); }
+function now_() { return Utilities.formatDate(new Date(), TZ, &#x27;yyyy-MM-dd HH:mm&#x27;); }
+function today_() { return Utilities.formatDate(new Date(), TZ, &#x27;yyyy-MM-dd&#x27;); }
+function dayOff_(n) { return Utilities.formatDate(new Date(Date.now() + n * 86400000), TZ, &#x27;yyyy-MM-dd&#x27;); }
+
+function env_() {
+  return {
+    now: now_, today: today_, dayOffset: dayOff_,
+    notify: function (s, o) {
+      if (!s.email) return;
+      var cur = s.currency || &#x27;ر.ع&#x27;;
+      var rows = o.items.map(function (it) {
+        var op = it.opts &amp;&amp; Object.keys(it.opts).length ? &#x27; (&#x27; + Object.keys(it.opts).map(function (k) { return it.opts[k]; }).join(&#x27;، &#x27;) + &#x27;)&#x27; : &#x27;&#x27;;
+        return &#x27;&lt;tr&gt;&lt;td style=&quot;padding:6px 0&quot;&gt;&#x27; + it.name + op + &#x27; × &#x27; + it.qty + &#x27;&lt;/td&gt;&lt;td style=&quot;text-align:left&quot;&gt;&#x27; + (it.price * it.qty).toFixed(3) + &#x27;&lt;/td&gt;&lt;/tr&gt;&#x27;;
+      }).join(&#x27;&#x27;);
+      var html = &#x27;&lt;div dir=&quot;rtl&quot; style=&quot;font-family:Tahoma,Arial;font-size:14px;color:#1f2b33&quot;&gt;&#x27; +
+        &#x27;&lt;h2 style=&quot;color:#12344D;margin:0 0 8px&quot;&gt;طلب جديد #&#x27; + o.no + &#x27;&lt;/h2&gt;&#x27; +
+        &#x27;&lt;p&gt;&lt;b&gt;&#x27; + o.name + &#x27;&lt;/b&gt; · &#x27; + o.phone + &#x27;&lt;br&gt;&#x27; + o.region + (o.address ? &#x27; — &#x27; + o.address : &#x27;&#x27;) + &#x27;&lt;br&gt;&#x27; + o.pay + &#x27;&lt;/p&gt;&#x27; +
+        &#x27;&lt;table style=&quot;width:100%;border-collapse:collapse&quot;&gt;&#x27; + rows + &#x27;&lt;/table&gt;&lt;hr&gt;&#x27; +
+        &#x27;&lt;p&gt;المجموع: &#x27; + o.subtotal.toFixed(3) + (o.discount ? &#x27;&lt;br&gt;الخصم: &#x27; + o.discount.toFixed(3) + &#x27; (&#x27; + o.coupon + &#x27;)&#x27; : &#x27;&#x27;) +
+        &#x27;&lt;br&gt;التوصيل: &#x27; + o.delivery.toFixed(3) + &#x27;&lt;br&gt;&lt;b&gt;الإجمالي: &#x27; + o.total.toFixed(3) + &#x27; &#x27; + cur + &#x27;&lt;/b&gt;&lt;/p&gt;&#x27; +
+        (o.note ? &#x27;&lt;p&gt;ملاحظة: &#x27; + o.note + &#x27;&lt;/p&gt;&#x27; : &#x27;&#x27;) + &#x27;&lt;/div&gt;&#x27;;
+      MailApp.sendEmail({ to: s.email, subject: &#x27;طلب جديد #&#x27; + o.no + &#x27; — &#x27; + s.name, htmlBody: html, name: s.name || &#x27;جسر عُمان&#x27; });
+    }
+  };
+}
+
+function cacheGet_(k) {
+  try { var c = CacheService.getScriptCache(), n = c.get(&#x27;t:&#x27; + k + &#x27;:n&#x27;); if (!n) return null; var keys = []; for (var i = 0; i &lt; +n; i++) keys.push(&#x27;t:&#x27; + k + &#x27;:&#x27; + i);
+    var m = c.getAll(keys), s = &#x27;&#x27;; for (i = 0; i &lt; keys.length; i++) { if (m[keys[i]] == null) return null; s += m[keys[i]]; } return JSON.parse(s); } catch (e) { return null; }
+}
+function cachePut_(k, rows) {
+  try { var s = JSON.stringify(rows), c = CacheService.getScriptCache(), parts = {}, n = Math.ceil(s.length / 90000) || 1;
+    if (n &gt; 9) { c.remove(&#x27;t:&#x27; + k + &#x27;:n&#x27;); return; }
+    for (var i = 0; i &lt; n; i++) parts[&#x27;t:&#x27; + k + &#x27;:&#x27; + i] = s.substr(i * 90000, 90000); parts[&#x27;t:&#x27; + k + &#x27;:n&#x27;] = String(n); c.putAll(parts, 600); } catch (e) { }
+}
+function sheetDb_(st) {
+  var ssObj = null, memo = {};
+  function book() { return ssObj || (ssObj = SpreadsheetApp.openById(st.sheet)); }
+  function sh(t) {
+    var ss = book(), s = ss.getSheetByName(t);
+    if (!s) { s = ss.insertSheet(t); s.getRange(1, 1, 1, JisrCore.TABLES[t].length).setValues([JisrCore.TABLES[t]]).setFontWeight(&#x27;bold&#x27;); s.getRange(&#x27;A:Z&#x27;).setNumberFormat(&#x27;@&#x27;); s.setFrozenRows(1); }
+    return s;
+  }
+  return {
+    all: function (t) {
+      if (memo[t]) return memo[t].map(function (r) { var o = {}; for (var k in r) o[k] = r[k]; return o; });
+      var hit = cacheGet_(st.sheet + &#x27;:&#x27; + t); if (hit) { memo[t] = hit; return this.all(t); }
+      var s = sh(t), v = s.getDataRange().getValues(), h = v[0], out = [];
+      for (var i = 1; i &lt; v.length; i++) {
+        if (v[i].join(&#x27;&#x27;) === &#x27;&#x27;) continue;
+        var o = {}; for (var j = 0; j &lt; h.length; j++) { var x = v[i][j]; o[h[j]] = x instanceof Date ? Utilities.formatDate(x, TZ, &#x27;yyyy-MM-dd HH:mm&#x27;) : x; } out.push(o);
+      }
+      memo[t] = out; cachePut_(st.sheet + &#x27;:&#x27; + t, out); return this.all(t);
+    },
+    save: function (t, rows) {
+      var s = sh(t), h = JisrCore.TABLES[t], last = s.getLastRow();
+      if (last &gt; 1) s.getRange(2, 1, last - 1, s.getLastColumn()).clearContent();
+      if (rows.length) s.getRange(2, 1, rows.length, h.length).setNumberFormat(&#x27;@&#x27;).setValues(rows.map(function (r) { return h.map(function (k) { var x = r[k]; return x == null ? &#x27;&#x27; : (typeof x === &#x27;object&#x27; ? JSON.stringify(x) : String(x)); }); }));
+      memo[t] = rows; cachePut_(st.sheet + &#x27;:&#x27; + t, rows);
+    }
+  };
+}
+
+var CB_ = &#x27;&#x27;;
+function out_(o) {
+  var s = JSON.stringify(o);
+  if (CB_) return ContentService.createTextOutput(CB_ + &#x27;(&#x27; + s + &#x27;);&#x27;).setMimeType(ContentService.MimeType.JAVASCRIPT);
+  return ContentService.createTextOutput(s).setMimeType(ContentService.MimeType.JSON);
+}
+function doGet(e) {
+  var p = e.parameter || {};
+  CB_ = /^[A-Za-z_$][\w$.]{0,60}$/.test(p.callback || &#x27;&#x27;) ? p.callback : &#x27;&#x27;;
+  if (p.a === &#x27;result&#x27;) { var c = CacheService.getScriptCache().get(&#x27;r:&#x27; + String(p.rid || &#x27;&#x27;)); return out_(c ? JSON.parse(c) : { ok: false, pending: true }); }
+  [&#x27;items&#x27;, &#x27;product&#x27;, &#x27;category&#x27;, &#x27;coupon&#x27;, &#x27;settings&#x27;].forEach(function (k) { if (typeof p[k] === &#x27;string&#x27; &amp;&amp; /^[\[{]/.test(p[k])) try { p[k] = JSON.parse(p[k]); } catch (x) { } });
+  return handle_(p);
+}
+function doPost(e) {
+  CB_ = &#x27;&#x27;; var b = {}; try { b = JSON.parse(e.postData.contents); } catch (x) { }
+  var rid = /^[\w-]{8,40}$/.test(b.rid || &#x27;&#x27;) ? b.rid : &#x27;&#x27;, cache = CacheService.getScriptCache();
+  if (rid) { var prev = cache.get(&#x27;r:&#x27; + rid); if (prev) return out_(JSON.parse(prev)); }
+  var res = handle_(b);
+  if (rid) { try { var txt = res.getContent(); if (txt.length &lt; 90000) cache.put(&#x27;r:&#x27; + rid, txt, 900); } catch (x) { } }
+  return res;
+}
+
+var WRITES = { order: 1, orderUpdate: 1, productSave: 1, productDelete: 1, categorySave: 1, categoryDelete: 1, couponSave: 1, couponDelete: 1, settingsSave: 1 };
+
+function handle_(a) {
+  try {
+    var act = String(a.a || &#x27;&#x27;);
+    if (act === &#x27;ping&#x27;) return out_({ ok: true, data: &#x27;pong&#x27; });
+    if (act.indexOf(&#x27;master&#x27;) === 0) return out_({ ok: true, data: master_(a) });
+    var r = reg_(), st = r[String(a.store || &#x27;&#x27;)];
+    if (!st) throw new Error(&#x27;المتجر غير موجود&#x27;);
+    var db = sheetDb_(st), lock = null;
+    if (WRITES[act]) { lock = LockService.getScriptLock(); lock.waitLock(25000); }
+    try {
+      if (act === &#x27;login&#x27;) {
+        if (sha_(a.store + &#x27;:&#x27; + String(a.pass || &#x27;&#x27;)) !== st.pass) throw new Error(&#x27;كلمة المرور غير صحيحة&#x27;);
+        var exp = Date.now() + 30 * 86400000; return out_({ ok: true, data: { token: exp + &#x27;.&#x27; + hmac_(a.store + &#x27;.&#x27; + exp) } });
+      }
+      if (JisrCore.PUB[act]) return out_({ ok: true, data: JisrCore.PUB[act](db, a, env_()) });
+      // admin
+      var t = String(a.token || &#x27;&#x27;).split(&#x27;.&#x27;);
+      if (t.length !== 2 || +t[0] &lt; Date.now() || hmac_(a.store + &#x27;.&#x27; + t[0]) !== t[1]) return out_({ ok: false, auth: true, error: &#x27;انتهت الجلسة، سجّل الدخول مجددًا&#x27; });
+      if (act === &#x27;upload&#x27;) return out_({ ok: true, data: upload_(st, a) });
+      if (act === &#x27;passChange&#x27;) {
+        if (String(a.pass || &#x27;&#x27;).length &lt; 6) throw new Error(&#x27;كلمة المرور يجب أن تكون 6 أحرف على الأقل&#x27;);
+        r[a.store].pass = sha_(a.store + &#x27;:&#x27; + a.pass); regSave_(r); return out_({ ok: true, data: true });
+      }
+      if (JisrCore.ADM[act]) return out_({ ok: true, data: JisrCore.ADM[act](db, a, env_()) });
+      throw new Error(&#x27;طلب غير معروف&#x27;);
+    } finally { if (lock) lock.releaseLock(); }
+  } catch (err) { return out_({ ok: false, error: String(err.message || err) }); }
+}
+
+function upload_(st, a) {
+  var m = String(a.data || &#x27;&#x27;).match(/^data:(image\/(png|jpeg|webp|gif));base64,(.+)$/);
+  if (!m) throw new Error(&#x27;صيغة الصورة غير مدعومة&#x27;);
+  var blob = Utilities.newBlob(Utilities.base64Decode(m[3]), m[1], &#x27;img-&#x27; + Date.now() + &#x27;.&#x27; + (m[2] === &#x27;jpeg&#x27; ? &#x27;jpg&#x27; : m[2]));
+  if (blob.getBytes().length &gt; 4 * 1024 * 1024) throw new Error(&#x27;الصورة كبيرة جدًا&#x27;);
+  var f = DriveApp.getFolderById(st.folder).createFile(blob);
+  f.setSharing(DriveApp.Access.ANYONE_WITH_LINK, DriveApp.Permission.VIEW);
+  return &#x27;https://lh3.googleusercontent.com/d/&#x27; + f.getId();
+}
+
+function master_(a) {
+  if (!P.getProperty(&#x27;master&#x27;) || String(a.master || &#x27;&#x27;) !== P.getProperty(&#x27;master&#x27;)) throw new Error(&#x27;المفتاح الرئيسي غير صحيح&#x27;);
+  var r = reg_(), slug = String(a.slug || &#x27;&#x27;).toLowerCase();
+  if (a.a === &#x27;masterList&#x27;) return Object.keys(r).map(function (k) { return { slug: k, name: r[k].name, created: r[k].created, sheet: &#x27;https://docs.google.com/spreadsheets/d/&#x27; + r[k].sheet }; });
+  if (!/^[a-z0-9-]{2,30}$/.test(slug)) throw new Error(&#x27;اسم الرابط: حروف إنجليزية صغيرة وأرقام وشرطة فقط&#x27;);
+  if (a.a === &#x27;masterCreate&#x27;) {
+    if (r[slug]) throw new Error(&#x27;هذا الرابط مستخدم&#x27;);
+    if (String(a.pass || &#x27;&#x27;).length &lt; 6) throw new Error(&#x27;كلمة المرور 6 أحرف على الأقل&#x27;);
+    var root = DriveApp.getFoldersByName(&#x27;متاجر جسر عُمان&#x27;); root = root.hasNext() ? root.next() : DriveApp.createFolder(&#x27;متاجر جسر عُمان&#x27;);
+    var folder = root.createFolder(slug + &#x27; — &#x27; + (a.name || slug));
+    var ss = SpreadsheetApp.create(&#x27;متجر &#x27; + (a.name || slug) + &#x27; (&#x27; + slug + &#x27;)&#x27;);
+    DriveApp.getFileById(ss.getId()).moveTo(folder);
+    var imgs = folder.createFolder(&#x27;الصور&#x27;);
+    r[slug] = { name: String(a.name || slug), sheet: ss.getId(), folder: imgs.getId(), pass: sha_(slug + &#x27;:&#x27; + a.pass), created: today_() };
+    regSave_(r);
+    var db = sheetDb_(r[slug]); JisrCore.seedIfEmpty(db);
+    JisrCore.ADM.settingsSave(db, { settings: { name: String(a.name || slug), email: String(a.email || &#x27;&#x27;), whatsapp: String(a.whatsapp || &#x27;&#x27;).replace(/[^\d]/g, &#x27;&#x27;) } });
+    var def = ss.getSheetByName(&#x27;Sheet1&#x27;) || ss.getSheetByName(&#x27;الورقة1&#x27;); if (def &amp;&amp; ss.getSheets().length &gt; 1) ss.deleteSheet(def);
+    return { slug: slug, sheet: &#x27;https://docs.google.com/spreadsheets/d/&#x27; + ss.getId() };
+  }
+  if (a.a === &#x27;masterPass&#x27;) {
+    if (!r[slug]) throw new Error(&#x27;المتجر غير موجود&#x27;);
+    r[slug].pass = sha_(slug + &#x27;:&#x27; + a.pass); regSave_(r); return true;
+  }
+  throw new Error(&#x27;طلب غير معروف&#x27;);
+}
+
+
+/* ===== shared store logic (do not edit) ===== */
+/* Jisr Oman store engine — shared business logic.
+   Runs in two places: Google Apps Script (real stores) and the browser (local mock / preview).
+   `db` is a storage adapter: db.all(table) -&gt; array of row objects, db.save(table, rows),
+   db.props() -&gt; {passHash, ...}, db.setProp(k,v), plus host helpers passed in `env`. */
+var JisrCore = (function () {
+  var TABLES = {
+    settings: [&#x27;key&#x27;, &#x27;value&#x27;],
+    categories: [&#x27;id&#x27;, &#x27;name&#x27;, &#x27;sort&#x27;, &#x27;hidden&#x27;],
+    products: [&#x27;id&#x27;, &#x27;name&#x27;, &#x27;cat&#x27;, &#x27;price&#x27;, &#x27;sale&#x27;, &#x27;desc&#x27;, &#x27;images&#x27;, &#x27;options&#x27;, &#x27;stock&#x27;, &#x27;hidden&#x27;, &#x27;featured&#x27;, &#x27;sold&#x27;, &#x27;created&#x27;],
+    coupons: [&#x27;code&#x27;, &#x27;type&#x27;, &#x27;value&#x27;, &#x27;min&#x27;, &#x27;expires&#x27;, &#x27;maxUses&#x27;, &#x27;uses&#x27;, &#x27;active&#x27;],
+    orders: [&#x27;id&#x27;, &#x27;no&#x27;, &#x27;date&#x27;, &#x27;name&#x27;, &#x27;phone&#x27;, &#x27;region&#x27;, &#x27;address&#x27;, &#x27;items&#x27;, &#x27;subtotal&#x27;, &#x27;discount&#x27;, &#x27;delivery&#x27;, &#x27;total&#x27;, &#x27;coupon&#x27;, &#x27;pay&#x27;, &#x27;status&#x27;, &#x27;note&#x27;, &#x27;track&#x27;, &#x27;internal&#x27;, &#x27;updated&#x27;]
+  };
+  var STATUSES = [&#x27;جديد&#x27;, &#x27;مؤكد&#x27;, &#x27;قيد التجهيز&#x27;, &#x27;تم الشحن&#x27;, &#x27;تم التسليم&#x27;, &#x27;ملغي&#x27;];
+  var OPEN = { &#x27;جديد&#x27;: 1, &#x27;مؤكد&#x27;: 1, &#x27;قيد التجهيز&#x27;: 1 };
+  var REGIONS = [&#x27;مسقط&#x27;, &#x27;ظفار&#x27;, &#x27;مسندم&#x27;, &#x27;البريمي&#x27;, &#x27;الداخلية&#x27;, &#x27;شمال الباطنة&#x27;, &#x27;جنوب الباطنة&#x27;, &#x27;جنوب الشرقية&#x27;, &#x27;شمال الشرقية&#x27;, &#x27;الظاهرة&#x27;, &#x27;الوسطى&#x27;];
+  var DEFAULT_SETTINGS = {
+    name: &#x27;متجري&#x27;, tagline: &#x27;أهلًا بك في متجرنا&#x27;, logo: &#x27;&#x27;, primary: &#x27;#12344D&#x27;, accent: &#x27;#E8A93A&#x27;,
+    whatsapp: &#x27;&#x27;, email: &#x27;&#x27;, instagram: &#x27;&#x27;, currency: &#x27;ر.ع&#x27;,
+    bannerTitle: &#x27;تسوّق بسهولة&#x27;, bannerText: &#x27;اختر منتجاتك وأرسل طلبك خلال دقيقة&#x27;, bannerImage: &#x27;&#x27;,
+    delivery: JSON.stringify(REGIONS.map(function (r) { return { region: r, fee: r === &#x27;مسقط&#x27; ? 1.5 : 2.5, on: true }; })),
+    payCOD: &#x27;true&#x27;, payTransfer: &#x27;false&#x27;, transferInfo: &#x27;&#x27;, minOrder: &#x27;0&#x27;, notice: &#x27;&#x27;, open: &#x27;true&#x27;
+  };
+  var PUBLIC_KEYS = [&#x27;name&#x27;, &#x27;tagline&#x27;, &#x27;logo&#x27;, &#x27;primary&#x27;, &#x27;accent&#x27;, &#x27;whatsapp&#x27;, &#x27;instagram&#x27;, &#x27;currency&#x27;, &#x27;bannerTitle&#x27;, &#x27;bannerText&#x27;, &#x27;bannerImage&#x27;, &#x27;delivery&#x27;, &#x27;payCOD&#x27;, &#x27;payTransfer&#x27;, &#x27;transferInfo&#x27;, &#x27;minOrder&#x27;, &#x27;notice&#x27;, &#x27;open&#x27;];
+
+  function num(v) { var n = parseFloat(v); return isNaN(n) ? 0 : n; }
+  function r3(n) { return Math.round(n * 1000) / 1000; }
+  function bool(v) { return v === true || v === &#x27;true&#x27; || v === &#x27;TRUE&#x27; || v === 1 || v === &#x27;1&#x27;; }
+  function jparse(s, d) { try { return s ? JSON.parse(s) : d; } catch (e) { return d; } }
+  function uid(p) { return (p || &#x27;&#x27;) + Date.now().toString(36) + Math.random().toString(36).slice(2, 6); }
+  function clean(s, n) { return String(s == null ? &#x27;&#x27; : s).replace(/[\u0000-\u001f]/g, &#x27; &#x27;).trim().slice(0, n || 300); }
+  function phoneNorm(p) { p = String(p || &#x27;&#x27;).replace(/[^\d]/g, &#x27;&#x27;); if (p.indexOf(&#x27;968&#x27;) === 0 &amp;&amp; p.length &gt; 8) p = p.slice(3); return p; }
+
+  function settings(db) {
+    var o = {}, k;
+    for (k in DEFAULT_SETTINGS) o[k] = DEFAULT_SETTINGS[k];
+    db.all(&#x27;settings&#x27;).forEach(function (r) { if (r.key) o[r.key] = r.value; });
+    return o;
+  }
+  function productOut(p) {
+    return {
+      id: p.id, name: p.name, cat: p.cat, price: num(p.price), sale: p.sale === &#x27;&#x27; || p.sale == null ? null : num(p.sale),
+      desc: p.desc || &#x27;&#x27;, images: String(p.images || &#x27;&#x27;).split(&#x27;|&#x27;).filter(Boolean), options: jparse(p.options, []),
+      stock: p.stock === &#x27;&#x27; || p.stock == null ? null : num(p.stock), hidden: bool(p.hidden), featured: bool(p.featured),
+      sold: num(p.sold), created: p.created
+    };
+  }
+  function orderOut(o) {
+    var x = {}, k; for (k in o) x[k] = o[k];
+    x.items = jparse(o.items, []); [&#x27;subtotal&#x27;, &#x27;discount&#x27;, &#x27;delivery&#x27;, &#x27;total&#x27;].forEach(function (f) { x[f] = num(o[f]); });
+    return x;
+  }
+  function unitPrice(p) { return p.sale != null &amp;&amp; p.sale &gt; 0 &amp;&amp; p.sale &lt; p.price ? p.sale : p.price; }
+
+  function couponCheck(db, code, subtotal, today) {
+    code = clean(code, 40).toUpperCase(); if (!code) return { ok: false, msg: &#x27;&#x27; };
+    var c = db.all(&#x27;coupons&#x27;).filter(function (x) { return String(x.code).toUpperCase() === code; })[0];
+    if (!c || !bool(c.active)) return { ok: false, msg: &#x27;الكوبون غير صالح&#x27; };
+    if (c.expires &amp;&amp; String(c.expires).slice(0, 10) &lt; today) return { ok: false, msg: &#x27;انتهت صلاحية الكوبون&#x27; };
+    if (num(c.maxUses) &gt; 0 &amp;&amp; num(c.uses) &gt;= num(c.maxUses)) return { ok: false, msg: &#x27;انتهى عدد استخدامات الكوبون&#x27; };
+    if (num(c.min) &gt; 0 &amp;&amp; subtotal &lt; num(c.min)) return { ok: false, msg: &#x27;الحد الأدنى لاستخدام الكوبون &#x27; + num(c.min) };
+    var d = c.type === &#x27;percent&#x27; ? subtotal * num(c.value) / 100 : num(c.value);
+    return { ok: true, code: code, discount: r3(Math.min(d, subtotal)), type: c.type, value: num(c.value) };
+  }
+
+  function seedIfEmpty(db) {
+    if (db.all(&#x27;settings&#x27;).length) return;
+    var rows = []; for (var k in DEFAULT_SETTINGS) rows.push({ key: k, value: DEFAULT_SETTINGS[k] });
+    db.save(&#x27;settings&#x27;, rows);
+  }
+
+  // ---------------- public actions ----------------
+  var PUB = {
+    catalog: function (db) {
+      var s = settings(db), pub = {};
+      PUBLIC_KEYS.forEach(function (k) { pub[k] = s[k]; });
+      pub.delivery = jparse(s.delivery, []).filter(function (d) { return d.on !== false; });
+      var cats = db.all(&#x27;categories&#x27;).filter(function (c) { return !bool(c.hidden); }).sort(function (a, b) { return num(a.sort) - num(b.sort); }).map(function (c) { return { id: c.id, name: c.name }; });
+      var prods = db.all(&#x27;products&#x27;).map(productOut).filter(function (p) { return !p.hidden; });
+      prods.forEach(function (p) { delete p.hidden; delete p.sold; });
+      return { settings: pub, categories: cats, products: prods };
+    },
+    coupon: function (db, a, env) { return couponCheck(db, a.code, num(a.subtotal), env.today()); },
+    order: function (db, a, env) {
+      var s = settings(db);
+      if (!bool(s.open)) throw new Error(&#x27;المتجر لا يستقبل الطلبات حاليًا&#x27;);
+      var name = clean(a.name, 80), phone = phoneNorm(a.phone), region = clean(a.region, 40), address = clean(a.address, 300);
+      if (!name || phone.length &lt; 8) throw new Error(&#x27;يرجى كتابة الاسم ورقم هاتف صحيح&#x27;);
+      var regions = jparse(s.delivery, []).filter(function (d) { return d.on !== false; });
+      var reg = regions.filter(function (d) { return d.region === region; })[0];
+      if (!reg) throw new Error(&#x27;يرجى اختيار المنطقة&#x27;);
+      var prods = db.all(&#x27;products&#x27;), byId = {};
+      prods.forEach(function (p) { byId[p.id] = p; });
+      var items = [], subtotal = 0;
+      (a.items || []).slice(0, 60).forEach(function (it) {
+        var raw = byId[it.id]; if (!raw) throw new Error(&#x27;أحد المنتجات لم يعد متوفرًا&#x27;);
+        var p = productOut(raw); if (p.hidden) throw new Error(&#x27;المنتج «&#x27; + p.name + &#x27;» غير متوفر حاليًا&#x27;);
+        var q = Math.max(1, Math.min(999, Math.floor(num(it.qty))));
+        if (p.stock != null &amp;&amp; p.stock &lt; q) throw new Error(&#x27;الكمية المتوفرة من «&#x27; + p.name + &#x27;» هي &#x27; + p.stock);
+        var opts = {}; (p.options || []).forEach(function (o) { var v = it.opts &amp;&amp; it.opts[o.name]; if (v &amp;&amp; o.values.indexOf(v) &gt;= 0) opts[o.name] = v; });
+        var price = unitPrice(p); subtotal += price * q;
+        items.push({ id: p.id, name: p.name, opts: opts, qty: q, price: price });
+      });
+      if (!items.length) throw new Error(&#x27;السلة فارغة&#x27;);
+      subtotal = r3(subtotal);
+      if (num(s.minOrder) &gt; 0 &amp;&amp; subtotal &lt; num(s.minOrder)) throw new Error(&#x27;الحد الأدنى للطلب &#x27; + num(s.minOrder) + &#x27; &#x27; + s.currency);
+      var disc = 0, code = &#x27;&#x27;;
+      if (a.coupon) { var c = couponCheck(db, a.coupon, subtotal, env.today()); if (!c.ok) throw new Error(c.msg); disc = c.discount; code = c.code; }
+      var pay = a.pay === &#x27;transfer&#x27; &amp;&amp; bool(s.payTransfer) ? &#x27;تحويل بنكي&#x27; : &#x27;الدفع عند الاستلام&#x27;;
+      var orders = db.all(&#x27;orders&#x27;);
+      var no = orders.reduce(function (m, o) { return Math.max(m, num(o.no)); }, 1000) + 1;
+      var o = { id: uid(&#x27;o&#x27;), no: no, date: env.now(), name: name, phone: phone, region: region, address: address, items: JSON.stringify(items),
+        subtotal: subtotal, discount: disc, delivery: num(reg.fee), total: r3(subtotal - disc + num(reg.fee)), coupon: code, pay: pay,
+        status: &#x27;جديد&#x27;, note: clean(a.note, 300), track: &#x27;&#x27;, internal: &#x27;&#x27;, updated: env.now() };
+      orders.push(o); db.save(&#x27;orders&#x27;, orders);
+      // stock + sold
+      items.forEach(function (it) { var p = byId[it.id]; p.sold = num(p.sold) + it.qty; if (p.stock !== &#x27;&#x27; &amp;&amp; p.stock != null) p.stock = Math.max(0, num(p.stock) - it.qty); });
+      db.save(&#x27;products&#x27;, prods);
+      if (code) { var cs = db.all(&#x27;coupons&#x27;); cs.forEach(function (c) { if (String(c.code).toUpperCase() === code) c.uses = num(c.uses) + 1; }); db.save(&#x27;coupons&#x27;, cs); }
+      if (env.notify) try { env.notify(s, orderOut(o)); } catch (e) { }
+      return { no: no, total: o.total, items: items, subtotal: subtotal, discount: disc, delivery: o.delivery, pay: pay, whatsapp: s.whatsapp };
+    },
+    track: function (db, a) {
+      var no = num(a.no), ph = phoneNorm(a.phone);
+      var o = db.all(&#x27;orders&#x27;).filter(function (x) { return num(x.no) === no &amp;&amp; phoneNorm(x.phone) === ph; })[0];
+      if (!o) throw new Error(&#x27;لم نجد طلبًا بهذا الرقم ورقم الهاتف&#x27;);
+      o = orderOut(o);
+      return { no: o.no, date: o.date, status: o.status, track: o.track, total: o.total, items: o.items };
+    }
+  };
+
+  // ---------------- admin actions ----------------
+  function sumBy(list, f) { return r3(list.reduce(function (m, x) { return m + f(x); }, 0)); }
+  var ADM = {
+    stats: function (db, a, env) {
+      var orders = db.all(&#x27;orders&#x27;).map(orderOut), live = orders.filter(function (o) { return o.status !== &#x27;ملغي&#x27;; });
+      var today = env.today(), month = today.slice(0, 7);
+      var days = []; for (var i = 13; i &gt;= 0; i--) days.push(env.dayOffset(-i));
+      var byDay = {}; days.forEach(function (d) { byDay[d] = 0; });
+      live.forEach(function (o) { var d = String(o.date).slice(0, 10); if (d in byDay) byDay[d] = r3(byDay[d] + o.total); });
+      var counts = {}; STATUSES.forEach(function (s) { counts[s] = 0; }); orders.forEach(function (o) { counts[o.status] = (counts[o.status] || 0) + 1; });
+      var best = {}; live.forEach(function (o) { o.items.forEach(function (it) { best[it.name] = (best[it.name] || 0) + it.qty; }); });
+      var bestArr = Object.keys(best).map(function (k) { return { name: k, qty: best[k] }; }).sort(function (x, y) { return y.qty - x.qty; }).slice(0, 5);
+      var prods = db.all(&#x27;products&#x27;).map(productOut);
+      return {
+        today: sumBy(live.filter(function (o) { return String(o.date).slice(0, 10) === today; }), function (o) { return o.total; }),
+        month: sumBy(live.filter(function (o) { return String(o.date).slice(0, 7) === month; }), function (o) { return o.total; }),
+        ordersMonth: live.filter(function (o) { return String(o.date).slice(0, 7) === month; }).length,
+        open: orders.filter(function (o) { return OPEN[o.status]; }).length,
+        counts: counts, chart: days.map(function (d) { return { day: d, total: byDay[d] }; }), best: bestArr,
+        lowStock: prods.filter(function (p) { return p.stock != null &amp;&amp; p.stock &lt;= 3 &amp;&amp; !p.hidden; }).map(function (p) { return { id: p.id, name: p.name, stock: p.stock }; }),
+        products: prods.length, customers: Object.keys(live.reduce(function (m, o) { m[phoneNorm(o.phone)] = 1; return m; }, {})).length,
+        recent: orders.slice(-5).reverse(), currency: settings(db).currency
+      };
+    },
+    orders: function (db) { return db.all(&#x27;orders&#x27;).map(orderOut).reverse(); },
+    orderUpdate: function (db, a, env) {
+      var orders = db.all(&#x27;orders&#x27;), o = orders.filter(function (x) { return x.id === a.id; })[0];
+      if (!o) throw new Error(&#x27;الطلب غير موجود&#x27;);
+      if (a.status != null) { if (STATUSES.indexOf(a.status) &lt; 0) throw new Error(&#x27;حالة غير معروفة&#x27;);
+        if (a.status === &#x27;ملغي&#x27; &amp;&amp; o.status !== &#x27;ملغي&#x27;) restock(db, o, 1); else if (o.status === &#x27;ملغي&#x27; &amp;&amp; a.status !== &#x27;ملغي&#x27;) restock(db, o, -1);
+        o.status = a.status; }
+      if (a.track != null) o.track = clean(a.track, 80);
+      if (a.internal != null) o.internal = clean(a.internal, 500);
+      o.updated = env.now(); db.save(&#x27;orders&#x27;, orders); return orderOut(o);
+    },
+    prep: function (db) {
+      var open = db.all(&#x27;orders&#x27;).map(orderOut).filter(function (o) { return OPEN[o.status]; }), m = {};
+      open.forEach(function (o) { o.items.forEach(function (it) {
+        var k = it.name + (it.opts &amp;&amp; Object.keys(it.opts).length ? &#x27; — &#x27; + Object.keys(it.opts).map(function (n) { return it.opts[n]; }).join(&#x27;، &#x27;) : &#x27;&#x27;);
+        if (!m[k]) m[k] = { name: k, qty: 0, orders: [] }; m[k].qty += it.qty; if (m[k].orders.indexOf(o.no) &lt; 0) m[k].orders.push(o.no); }); });
+      return { items: Object.keys(m).map(function (k) { return m[k]; }).sort(function (a, b) { return b.qty - a.qty; }), orders: open.length };
+    },
+    customers: function (db) {
+      var m = {};
+      db.all(&#x27;orders&#x27;).map(orderOut).forEach(function (o) { var k = phoneNorm(o.phone);
+        if (!m[k]) m[k] = { phone: k, name: o.name, region: o.region, orders: 0, spent: 0, last: o.date };
+        if (o.status !== &#x27;ملغي&#x27;) { m[k].orders++; m[k].spent = r3(m[k].spent + o.total); }
+        if (o.date &gt; m[k].last) m[k].last = o.date; m[k].name = o.name; });
+      return Object.keys(m).map(function (k) { return m[k]; }).sort(function (a, b) { return b.spent - a.spent; });
+    },
+    products: function (db) { return { products: db.all(&#x27;products&#x27;).map(productOut), categories: db.all(&#x27;categories&#x27;).sort(function (a, b) { return num(a.sort) - num(b.sort); }) }; },
+    productSave: function (db, a, env) {
+      var p = a.product || {}, list = db.all(&#x27;products&#x27;), row = p.id ? list.filter(function (x) { return x.id === p.id; })[0] : null;
+      if (!clean(p.name)) throw new Error(&#x27;اكتب اسم المنتج&#x27;);
+      if (!row) { row = { id: uid(&#x27;p&#x27;), sold: 0, created: env.now() }; list.push(row); }
+      row.name = clean(p.name, 120); row.cat = clean(p.cat, 40); row.price = r3(num(p.price));
+      row.sale = p.sale === &#x27;&#x27; || p.sale == null ? &#x27;&#x27; : r3(num(p.sale)); row.desc = clean(p.desc, 2000);
+      row.images = (p.images || []).slice(0, 8).join(&#x27;|&#x27;); row.options = JSON.stringify((p.options || []).filter(function (o) { return o.name &amp;&amp; o.values &amp;&amp; o.values.length; }).slice(0, 4));
+      row.stock = p.stock === &#x27;&#x27; || p.stock == null ? &#x27;&#x27; : Math.max(0, Math.floor(num(p.stock)));
+      row.hidden = !!p.hidden; row.featured = !!p.featured;
+      db.save(&#x27;products&#x27;, list); return productOut(row);
+    },
+    productDelete: function (db, a) { db.save(&#x27;products&#x27;, db.all(&#x27;products&#x27;).filter(function (x) { return x.id !== a.id; })); return true; },
+    categorySave: function (db, a) {
+      var list = db.all(&#x27;categories&#x27;), c = a.category || {}, row = c.id ? list.filter(function (x) { return x.id === c.id; })[0] : null;
+      if (!clean(c.name)) throw new Error(&#x27;اكتب اسم القسم&#x27;);
+      if (!row) { row = { id: uid(&#x27;c&#x27;), sort: list.length + 1 }; list.push(row); }
+      row.name = clean(c.name, 60); if (c.sort != null) row.sort = num(c.sort); row.hidden = !!c.hidden;
+      db.save(&#x27;categories&#x27;, list); return row;
+    },
+    categoryDelete: function (db, a) { db.save(&#x27;categories&#x27;, db.all(&#x27;categories&#x27;).filter(function (x) { return x.id !== a.id; })); return true; },
+    coupons: function (db) { return db.all(&#x27;coupons&#x27;); },
+    couponSave: function (db, a) {
+      var list = db.all(&#x27;coupons&#x27;), c = a.coupon || {}, code = clean(c.code, 40).toUpperCase().replace(/\s/g, &#x27;&#x27;);
+      if (!code) throw new Error(&#x27;اكتب رمز الكوبون&#x27;);
+      var row = list.filter(function (x) { return String(x.code).toUpperCase() === (c.orig || code).toUpperCase(); })[0];
+      if (!row) { row = { uses: 0 }; list.push(row); }
+      row.code = code; row.type = c.type === &#x27;fixed&#x27; ? &#x27;fixed&#x27; : &#x27;percent&#x27;; row.value = num(c.value); row.min = num(c.min);
+      row.expires = clean(c.expires, 10); row.maxUses = Math.floor(num(c.maxUses)); row.active = c.active !== false;
+      db.save(&#x27;coupons&#x27;, list); return row;
+    },
+    couponDelete: function (db, a) { db.save(&#x27;coupons&#x27;, db.all(&#x27;coupons&#x27;).filter(function (x) { return String(x.code).toUpperCase() !== String(a.code).toUpperCase(); })); return true; },
+    settings: function (db) { return settings(db); },
+    settingsSave: function (db, a) {
+      var cur = settings(db), inc = a.settings || {}, k;
+      for (k in inc) if (k in DEFAULT_SETTINGS) cur[k] = typeof inc[k] === &#x27;string&#x27; ? inc[k].slice(0, 20000) : JSON.stringify(inc[k]);
+      var rows = []; for (k in cur) rows.push({ key: k, value: cur[k] });
+      db.save(&#x27;settings&#x27;, rows); return cur;
+    }
+  };
+  function restock(db, o, sign) {
+    var items = jparse(o.items, []), prods = db.all(&#x27;products&#x27;), changed = false;
+    items.forEach(function (it) { prods.forEach(function (p) { if (p.id === it.id) {
+      if (p.stock !== &#x27;&#x27; &amp;&amp; p.stock != null) { p.stock = Math.max(0, num(p.stock) + sign * it.qty); }
+      p.sold = Math.max(0, num(p.sold) - sign * it.qty); changed = true; } }); });
+    if (changed) db.save(&#x27;products&#x27;, prods);
+  }
+
+  return { TABLES: TABLES, STATUSES: STATUSES, REGIONS: REGIONS, DEFAULT_SETTINGS: DEFAULT_SETTINGS, PUB: PUB, ADM: ADM, seedIfEmpty: seedIfEmpty, num: num };
+})();
+</textarea></div>
+<script>
+var t=document.getElementById('t'),b=document.getElementById('b'),ok=document.getElementById('ok');
+function done(){ok.style.display='block';b.textContent='تم النسخ ✅';setTimeout(function(){b.textContent='نسخ الكود'},3000)}
+b.addEventListener('click',function(){
+  var v=t.value;
+  if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(v).then(done,fallback)}else fallback();
+  function fallback(){t.focus();t.setSelectionRange(0,v.length);try{if(document.execCommand('copy'))return done()}catch(e){}alert('اضغطي مطولًا داخل المربع ثم Select All ثم Copy')}
+});
+</script></body></html>
