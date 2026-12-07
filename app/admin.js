@@ -34,12 +34,13 @@
   function login() {
     document.body.innerHTML = '<div class="login"><form class="box f" id="lf" onsubmit="return false"><div class="lg-ic" id="lgi">⌂</div><h1>لوحة التحكم</h1><p id="lgn">سجّل الدخول لإدارة متجرك</p>' +
       '<label>كلمة المرور<input type="password" name="pass" required autocomplete="current-password" dir="ltr"></label><button class="btn" id="lb">دخول</button>' + (Jisr.preview ? '<p style="margin:14px 0 0;font-size:12.5px">معاينة: كلمة المرور <b dir="ltr">123456</b></p>' : '') + '</form></div><div class="toast" id="toast"></div>';
-    Jisr.call('catalog').then(function (d) { var s = d.settings; theme(s); $('#lgn').textContent = s.name; if (s.logo) $('#lgi').outerHTML = '<img class="lg-ic" src="' + esc(s.logo) + '" alt="">'; }).catch(function () { });
+    Jisr.call('catalog').then(function (d) { var s = ov(d.settings); theme(s); $('#lgn').textContent = s.name; if (s.logo) $('#lgi').outerHTML = '<img class="lg-ic" src="' + esc(s.logo) + '" alt="">'; }).catch(function () { });
     $('#lb').onclick = function () {
       var f = $('#lf'); if (!f.reportValidity()) return; var b = $('#lb'); busy(b, true, 'جارٍ الدخول…');
       Jisr.call('login', { pass: f.pass.value }).then(function (r) { Jisr.setToken(r.token); boot(); }).catch(function (e) { busy(b, false); toast(e.message); });
     };
   }
+  function ov(s) { var t = (window.JISR || {}).theme || {}; for (var k in t) s[k] = t[k]; return s; }
   function theme(s) { var r = document.documentElement.style; if (s.primary) r.setProperty('--p', s.primary); if (s.accent) r.setProperty('--a', s.accent); }
 
   // ---------- shell ----------
@@ -247,29 +248,25 @@
   V.settings = function () {
     call('settings').then(function (s) {
       var del = []; try { del = JSON.parse(s.delivery || '[]'); } catch (e) { }
-      var logo = s.logo ? [s.logo] : [], banner = s.bannerImage ? [s.bannerImage] : [];
       var T = function (n, l, h) { return '<div class="tg">' + l + (h ? '<small>' + h + '</small>' : '') + '<label class="sw"><input type="checkbox" name="' + n + '"' + (String(s[n]) === 'true' ? ' checked' : '') + '><span></span></label></div>'; };
       var I2 = function (n, l, extra) { return '<label>' + l + '<input name="' + n + '" value="' + esc(s[n]) + '"' + (extra || '') + '></label>'; };
       $('#va').innerHTML = '<button class="sbtn" id="ssv">حفظ الإعدادات</button>';
       $('#vb').innerHTML = '<form class="setg f" id="sf" onsubmit="return false">' +
-        '<div class="card"><h3>معلومات المتجر</h3><label>الشعار</label><div class="imgs" id="slg"></div>' + I2('name', 'اسم المتجر', ' required') + I2('tagline', 'وصف قصير') +
-        '<div class="two">' + I2('whatsapp', 'رقم واتساب الطلبات', ' dir="ltr" style="text-align:right" placeholder="968XXXXXXXX"') + I2('email', 'بريد إشعارات الطلبات', ' type="email" dir="ltr" style="text-align:right"') + '</div>' + I2('instagram', 'حساب إنستقرام', ' dir="ltr" style="text-align:right" placeholder="username"') + '</div>' +
-        '<div class="card"><h3>الألوان</h3><div class="colors"><label><input type="color" name="primary" value="' + esc(s.primary) + '">اللون الأساسي</label><label><input type="color" name="accent" value="' + esc(s.accent) + '">اللون الثانوي</label></div></div>' +
-        '<div class="card"><h3>واجهة المتجر</h3>' + I2('bannerTitle', 'عنوان البانر') + I2('bannerText', 'نص البانر') + '<label>صورة البانر (اختياري)</label><div class="imgs" id="sbn"></div>' + I2('notice', 'شريط تنبيه أعلى المتجر (اختياري)', ' placeholder="مثال: التوصيل مجاني للطلبات فوق 20 ر.ع"') + '</div>' +
+        '<div class="card"><h3>معلومات التواصل</h3><p style="color:var(--mu);font-size:13px">تصميم المتجر (الشعار والألوان والواجهة) يتم من قِبل جسر عُمان. لطلب أي تعديل في التصميم تواصل معنا.</p>' +
+        '<div class="two">' + I2('whatsapp', 'رقم واتساب الطلبات', ' dir="ltr" style="text-align:right" placeholder="968XXXXXXXX"') + I2('email', 'بريد إشعارات الطلبات', ' type="email" dir="ltr" style="text-align:right"') + '</div>' + I2('instagram', 'حساب إنستقرام', ' dir="ltr" style="text-align:right" placeholder="username"') + I2('notice', 'شريط تنبيه أعلى المتجر (اختياري)', ' placeholder="مثال: التوصيل مجاني للطلبات فوق 20 ر.ع"') + '</div>' +
         '<div class="card"><h3>التوصيل</h3><p style="color:var(--mu);font-size:13px">فعّل المناطق التي توصل إليها وحدد الرسوم.</p>' + del.map(function (d, i) { return '<div class="reg"><b style="font-size:14.5px">' + esc(d.region) + '</b><input type="number" step="0.001" min="0" data-fee="' + i + '" value="' + esc(d.fee) + '"><label class="sw"><input type="checkbox" data-on="' + i + '"' + (d.on !== false ? ' checked' : '') + '><span></span></label></div>'; }).join('') + '</div>' +
         '<div class="card"><h3>الدفع والطلبات</h3>' + T('payCOD', 'الدفع عند الاستلام') + T('payTransfer', 'التحويل البنكي') + '<label>بيانات التحويل البنكي<textarea name="transferInfo" placeholder="اسم البنك، اسم الحساب، رقم الحساب">' + esc(s.transferInfo) + '</textarea></label>' +
         I2('minOrder', 'الحد الأدنى للطلب (0 = بلا حد)', ' type="number" step="0.001" min="0"') + T('open', 'المتجر يستقبل الطلبات', 'أوقفه مؤقتًا في الإجازات') + '</div>' +
         '<div class="card"><h3>كلمة المرور</h3><label>كلمة مرور جديدة<input type="password" id="np" autocomplete="new-password" dir="ltr" placeholder="6 أحرف على الأقل"></label><button type="button" class="sbtn alt" id="npb" style="width:max-content">تغيير كلمة المرور</button></div></form>';
-      uploader($('#slg'), logo, 1); uploader($('#sbn'), banner, 1);
       $('#npb').onclick = function () { var v = $('#np').value; call('passChange', { pass: v }).then(function () { $('#np').value = ''; toast('تم تغيير كلمة المرور'); }); };
       $('#ssv').onclick = function () {
         var f = $('#sf'); if (!f.reportValidity()) return; var b = this; busy(b, true);
         $$('[data-fee]').forEach(function (x) { del[+x.dataset.fee].fee = +x.value || 0; }); $$('[data-on]').forEach(function (x) { del[+x.dataset.on].on = x.checked; });
-        var o = { logo: logo[0] || '', bannerImage: banner[0] || '', delivery: JSON.stringify(del) };
-        ['name', 'tagline', 'whatsapp', 'email', 'instagram', 'primary', 'accent', 'bannerTitle', 'bannerText', 'notice', 'transferInfo', 'minOrder'].forEach(function (k) { o[k] = String(f[k].value).trim(); });
+        var o = { delivery: JSON.stringify(del) };
+        ['whatsapp', 'email', 'instagram', 'notice', 'transferInfo', 'minOrder'].forEach(function (k) { o[k] = String(f[k].value).trim(); });
         o.whatsapp = o.whatsapp.replace(/\D/g, ''); if (o.whatsapp.length === 8) o.whatsapp = '968' + o.whatsapp;
         ['payCOD', 'payTransfer', 'open'].forEach(function (k) { o[k] = f[k].checked ? 'true' : 'false'; });
-        call('settingsSave', { settings: o }).then(function (r) { S = r; me(); busy(b, false); toast('تم حفظ الإعدادات'); }).catch(function () { busy(b, false); });
+        call('settingsSave', { settings: o }).then(function (r) { S = ov(r); me(); busy(b, false); toast('تم حفظ الإعدادات'); }).catch(function () { busy(b, false); });
       };
     });
   };
@@ -281,7 +278,7 @@
 
   function boot() {
     shell();
-    call('settings').then(function (s) { S = s; me(); var v = (location.hash || '').slice(1); go(V[v] ? v : 'home'); });
+    call('settings').then(function (s) { S = ov(s); me(); var v = (location.hash || '').slice(1); go(V[v] ? v : 'home'); });
   }
   if (Jisr.token()) boot(); else login();
 })();

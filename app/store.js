@@ -182,7 +182,7 @@
 
   function refresh() {
     return Jisr.call('catalog').then(function (d) {
-      D = d; D.settings.minOrder = +D.settings.minOrder || 0; theme(); renderCats(); renderGrid(); badge();
+      D = d; var th = (window.JISR || {}).theme || {}; for (var k in th) D.settings[k] = th[k]; D.settings.minOrder = +D.settings.minOrder || 0; theme(); renderCats(); renderGrid(); badge();
       if (String(D.settings.open) === 'false') { $('#notice').style.display = ''; $('#notice').textContent = 'المتجر لا يستقبل الطلبات حاليًا'; }
     });
   }
