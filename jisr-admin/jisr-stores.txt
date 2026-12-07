@@ -8,7 +8,13 @@ var TZ = 'Asia/Muscat';
 function setup() {
   if (!P.getProperty('master')) P.setProperty('master', Utilities.getUuid().replace(/-/g, '').slice(0, 14));
   if (!P.getProperty('secret')) P.setProperty('secret', Utilities.getUuid() + Utilities.getUuid());
+  ScriptApp.getProjectTriggers().forEach(function (t) { if (t.getHandlerFunction() === 'warm') ScriptApp.deleteTrigger(t); });
+  ScriptApp.newTrigger('warm').timeBased().everyMinutes(5).create();
   Logger.log('المفتاح الرئيسي (احفظيه): ' + P.getProperty('master'));
+}
+// keeps the script awake and the store data cached so pages open fast
+function warm() {
+  var r = reg_(); Object.keys(r).forEach(function (k) { try { var db = sheetDb_(r[k]); ['settings', 'categories', 'products', 'orders', 'coupons'].forEach(function (t) { db.all(t); }); } catch (e) { } });
 }
 
 function reg_() { return JSON.parse(P.getProperty('stores') || '{}'); }
@@ -41,28 +47,39 @@ function env_() {
   };
 }
 
+function cacheGet_(k) {
+  try { var c = CacheService.getScriptCache(), n = c.get('t:' + k + ':n'); if (!n) return null; var keys = []; for (var i = 0; i < +n; i++) keys.push('t:' + k + ':' + i);
+    var m = c.getAll(keys), s = ''; for (i = 0; i < keys.length; i++) { if (m[keys[i]] == null) return null; s += m[keys[i]]; } return JSON.parse(s); } catch (e) { return null; }
+}
+function cachePut_(k, rows) {
+  try { var s = JSON.stringify(rows), c = CacheService.getScriptCache(), parts = {}, n = Math.ceil(s.length / 90000) || 1;
+    if (n > 9) { c.remove('t:' + k + ':n'); return; }
+    for (var i = 0; i < n; i++) parts['t:' + k + ':' + i] = s.substr(i * 90000, 90000); parts['t:' + k + ':n'] = String(n); c.putAll(parts, 600); } catch (e) { }
+}
 function sheetDb_(st) {
-  var ss = SpreadsheetApp.openById(st.sheet), memo = {};
+  var ssObj = null, memo = {};
+  function book() { return ssObj || (ssObj = SpreadsheetApp.openById(st.sheet)); }
   function sh(t) {
-    var s = ss.getSheetByName(t);
+    var ss = book(), s = ss.getSheetByName(t);
     if (!s) { s = ss.insertSheet(t); s.getRange(1, 1, 1, JisrCore.TABLES[t].length).setValues([JisrCore.TABLES[t]]).setFontWeight('bold'); s.getRange('A:Z').setNumberFormat('@'); s.setFrozenRows(1); }
     return s;
   }
   return {
     all: function (t) {
       if (memo[t]) return memo[t].map(function (r) { var o = {}; for (var k in r) o[k] = r[k]; return o; });
+      var hit = cacheGet_(st.sheet + ':' + t); if (hit) { memo[t] = hit; return this.all(t); }
       var s = sh(t), v = s.getDataRange().getValues(), h = v[0], out = [];
       for (var i = 1; i < v.length; i++) {
         if (v[i].join('') === '') continue;
         var o = {}; for (var j = 0; j < h.length; j++) { var x = v[i][j]; o[h[j]] = x instanceof Date ? Utilities.formatDate(x, TZ, 'yyyy-MM-dd HH:mm') : x; } out.push(o);
       }
-      memo[t] = out; return this.all(t);
+      memo[t] = out; cachePut_(st.sheet + ':' + t, out); return this.all(t);
     },
     save: function (t, rows) {
       var s = sh(t), h = JisrCore.TABLES[t], last = s.getLastRow();
       if (last > 1) s.getRange(2, 1, last - 1, s.getLastColumn()).clearContent();
       if (rows.length) s.getRange(2, 1, rows.length, h.length).setNumberFormat('@').setValues(rows.map(function (r) { return h.map(function (k) { var x = r[k]; return x == null ? '' : (typeof x === 'object' ? JSON.stringify(x) : String(x)); }); }));
-      memo[t] = rows;
+      memo[t] = rows; cachePut_(st.sheet + ':' + t, rows);
     }
   };
 }

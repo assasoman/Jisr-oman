@@ -180,11 +180,18 @@
   $('#ov').onclick = closeSheet; $('#shx').onclick = closeSheet;
   document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && open) closeSheet(); });
 
+  var CC = 'jisr:' + Jisr.store + ':catalog';
   function refresh() {
-    return Jisr.call('catalog').then(function (d) {
-      D = d; var th = (window.JISR || {}).theme || {}; for (var k in th) D.settings[k] = th[k]; D.settings.minOrder = +D.settings.minOrder || 0; theme(); renderCats(); renderGrid(); badge();
+    var c = null; try { c = localStorage.getItem(CC); } catch (e) { }
+    var p = Jisr.call('catalog').then(function (d) { var s = JSON.stringify(d); try { localStorage.setItem(CC, s); } catch (e) { } if (s !== c) apply(d); });
+    if (c) { apply(JSON.parse(c)); p.catch(function () { }); return Promise.resolve(); }
+    return p;
+  }
+  function apply(d) {
+    (function () {
+      D = JSON.parse(JSON.stringify(d)); var th = (window.JISR || {}).theme || {}; for (var k in th) D.settings[k] = th[k]; D.settings.minOrder = +D.settings.minOrder || 0; theme(); renderCats(); renderGrid(); badge();
       if (String(D.settings.open) === 'false') { $('#notice').style.display = ''; $('#notice').textContent = 'المتجر لا يستقبل الطلبات حاليًا'; }
-    });
+    })();
   }
   if (Jisr.preview) $('#pv').style.display = '';
   $('#grid').innerHTML = '<div class="skel"></div><div class="skel"></div><div class="skel"></div><div class="skel"></div>';
