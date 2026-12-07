@@ -56,12 +56,34 @@
     p = p || {};
     if (!API) return new Promise(function (res, rej) { setTimeout(function () { try { res(local(a, p)); } catch (e) { rej(e); } }, 120); });
     var body = {}; for (var k in p) body[k] = p[k]; body.a = a; body.store = store; body.token = token();
-    var small = { catalog: 1, track: 1, login: 1, coupon: 1, stats: 1, orders: 1, prep: 1, customers: 1, products: 1, coupons: 1, settings: 1 }[a];
-    var req = small ? fetch(API + '?' + Object.keys(body).map(function (k) { var v = body[k]; return encodeURIComponent(k) + '=' + encodeURIComponent(typeof v === 'object' ? JSON.stringify(v) : v); }).join('&') + '&_=' + Date.now())
-      : fetch(API, { method: 'POST', body: JSON.stringify(body), headers: { 'Content-Type': 'text/plain;charset=utf-8' } });
-    return req
-      .then(function (r) { return r.json(); })
-      .then(function (j) { if (!j.ok) { var e = new Error(j.error || 'حدث خطأ'); e.auth = !!j.auth; if (e.auth) setToken(''); throw e; } return j.data; });
+    var small = { catalog: 1, track: 1, login: 1, coupon: 1, stats: 1, orders: 1, prep: 1, customers: 1, products: 1, coupons: 1, settings: 1, productDelete: 1, categoryDelete: 1, couponDelete: 1, orderUpdate: 1, categorySave: 1, couponSave: 1, passChange: 1 }[a];
+    function done(j) { if (!j || !j.ok) { var e = new Error((j && j.error) || 'حدث خطأ'); e.auth = !!(j && j.auth); if (e.auth) setToken(''); throw e; } return j.data; }
+    if (small) { var qs = enc(body); if (qs.length < 6000) return jsonp(qs).then(done); }
+    // larger writes (orders, products with images, settings, uploads): POST with a request id, then read the result back
+    var rid = 'r' + Date.now().toString(36) + Math.random().toString(36).slice(2, 10); body.rid = rid;
+    var payload = JSON.stringify(body);
+    return fetch(API, { method: 'POST', body: payload, headers: { 'Content-Type': 'text/plain;charset=utf-8' } })
+      .then(function (r) { return r.json(); }, function () {
+        return fetch(API, { method: 'POST', mode: 'no-cors', body: payload, headers: { 'Content-Type': 'text/plain;charset=utf-8' } }).catch(function () { })
+          .then(function () { return poll(rid, 0); });
+      }).then(done);
+  }
+  function enc(o) { return Object.keys(o).map(function (k) { var v = o[k]; if (v == null) v = ''; return encodeURIComponent(k) + '=' + encodeURIComponent(typeof v === 'object' ? JSON.stringify(v) : v); }).join('&'); }
+  var seq = 0;
+  function jsonp(qs) {
+    return new Promise(function (res, rej) {
+      var cb = '__jisr' + (++seq) + Date.now().toString(36), s = document.createElement('script'), t;
+      function clean() { clearTimeout(t); try { delete window[cb]; } catch (e) { window[cb] = undefined; } if (s.parentNode) s.parentNode.removeChild(s); }
+      window[cb] = function (j) { clean(); res(j); };
+      s.onerror = function () { clean(); rej(new Error('تعذّر الاتصال، تحقق من الإنترنت وحاول مجددًا')); };
+      s.onload = function () { setTimeout(function () { if (window[cb]) { clean(); rej(new Error('السكربت يحتاج تحديثًا إلى آخر نسخة')); } }, 60); };
+      t = setTimeout(function () { clean(); rej(new Error('انتهت مهلة الاتصال، حاول مجددًا')); }, 45000);
+      s.src = API + '?' + qs + '&callback=' + cb + '&_=' + Date.now(); document.head.appendChild(s);
+    });
+  }
+  function poll(rid, n) {
+    return new Promise(function (r) { setTimeout(r, n ? 1500 : 800); }).then(function () { return jsonp('a=result&rid=' + rid); })
+      .then(function (j) { if (j && j.pending) { if (n > 25) throw new Error('تعذّر التأكد من الحفظ، حدّث الصفحة وتحقق'); return poll(rid, n + 1); } return j; });
   }
   window.Jisr = { call: call, token: token, setToken: setToken, store: store, preview: !API };
 })();

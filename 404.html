@@ -9,7 +9,7 @@
   function nf(){document.getElementById('nf').style.display='block';}
   if(!window.JISR_API||!/^[a-z0-9-]{2,30}$/.test(slug)||seg.length>2||(page&&page!=='admin'&&page!=='index'))return nf();
   if(seg.length===1&&!/\/$/.test(location.pathname)){location.replace('/'+slug+'/'+location.search+location.hash);return;}
-  var x=new XMLHttpRequest();x.open('GET','/app/tpl/'+(page==='admin'?'admin':'index')+'.html?v=3');
+  var x=new XMLHttpRequest();x.open('GET','/app/tpl/'+(page==='admin'?'admin':'index')+'.html?v=4');
   x.onload=function(){if(x.status!==200)return nf();var h=x.responseText.split('{{SLUG}}').join(slug).split('{{NAME}}').join('');document.open();document.write(h);document.close();};
   x.onerror=nf;x.send();
 })();

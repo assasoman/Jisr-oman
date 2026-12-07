@@ -67,9 +67,27 @@ function sheetDb_(st) {
   };
 }
 
-function out_(o) { return ContentService.createTextOutput(JSON.stringify(o)).setMimeType(ContentService.MimeType.JSON); }
-function doGet(e) { return handle_(e.parameter || {}); }
-function doPost(e) { var b = {}; try { b = JSON.parse(e.postData.contents); } catch (x) { } return handle_(b); }
+var CB_ = '';
+function out_(o) {
+  var s = JSON.stringify(o);
+  if (CB_) return ContentService.createTextOutput(CB_ + '(' + s + ');').setMimeType(ContentService.MimeType.JAVASCRIPT);
+  return ContentService.createTextOutput(s).setMimeType(ContentService.MimeType.JSON);
+}
+function doGet(e) {
+  var p = e.parameter || {};
+  CB_ = /^[A-Za-z_$][\w$.]{0,60}$/.test(p.callback || '') ? p.callback : '';
+  if (p.a === 'result') { var c = CacheService.getScriptCache().get('r:' + String(p.rid || '')); return out_(c ? JSON.parse(c) : { ok: false, pending: true }); }
+  ['items', 'product', 'category', 'coupon', 'settings'].forEach(function (k) { if (typeof p[k] === 'string' && /^[\[{]/.test(p[k])) try { p[k] = JSON.parse(p[k]); } catch (x) { } });
+  return handle_(p);
+}
+function doPost(e) {
+  CB_ = ''; var b = {}; try { b = JSON.parse(e.postData.contents); } catch (x) { }
+  var rid = /^[\w-]{8,40}$/.test(b.rid || '') ? b.rid : '', cache = CacheService.getScriptCache();
+  if (rid) { var prev = cache.get('r:' + rid); if (prev) return out_(JSON.parse(prev)); }
+  var res = handle_(b);
+  if (rid) { try { var txt = res.getContent(); if (txt.length < 90000) cache.put('r:' + rid, txt, 900); } catch (x) { } }
+  return res;
+}
 
 var WRITES = { order: 1, orderUpdate: 1, productSave: 1, productDelete: 1, categorySave: 1, categoryDelete: 1, couponSave: 1, couponDelete: 1, settingsSave: 1 };
 

@@ -2,17 +2,21 @@
 <meta name="viewport" content="width=device-width,initial-scale=1"><title>إدارة متاجر جسر عُمان</title><meta name="robots" content="noindex">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;600&family=Readex+Pro:wght@500;600;700&display=swap">
-<link rel="stylesheet" href="/app/store.css?v=3"><link rel="stylesheet" href="/app/admin.css?v=3">
+<link rel="stylesheet" href="/app/store.css?v=4"><link rel="stylesheet" href="/app/admin.css?v=4">
 <style>.main{max-width:860px;margin:auto}.ok{background:#E3F3F0;border-radius:14px;padding:14px;margin-top:12px;font-size:14px;line-height:1.9}</style>
 </head><body class="adm"><main class="main">
 <div class="top"><h1>متاجر جسر عُمان</h1><div class="acts"><button class="sbtn alt" id="out" style="display:none">خروج</button></div></div>
 <div id="v"></div></main><div class="toast" id="toast"></div>
-<script src="/app/config.js?v=3"></script>
+<script src="/app/config.js?v=4"></script>
 <script>
 var $=function(s){return document.querySelector(s)},esc=function(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})};
 function toast(t){var e=$('#toast');e.textContent=t;e.classList.add('on');setTimeout(function(){e.classList.remove('on')},2600)}
 function key(){try{return localStorage.getItem('jisr:master')||''}catch(e){return''}}
-function call(a,p){p=p||{};p.a=a;p.master=key();p._=Date.now();var q=Object.keys(p).map(function(k){return encodeURIComponent(k)+'='+encodeURIComponent(p[k])}).join('&');return fetch(JISR_API+'?'+q,{method:'GET',redirect:'follow'}).then(function(r){return r.json()}).then(function(j){if(!j.ok)throw new Error(j.error);return j.data})}
+function call(a,p){p=p||{};p.a=a;p.master=key();var q=Object.keys(p).map(function(k){return encodeURIComponent(k)+'='+encodeURIComponent(p[k])}).join('&');
+  return new Promise(function(res,rej){var cb='__m'+Date.now(),s=document.createElement('script'),t=setTimeout(function(){fin();rej(new Error('انتهت مهلة الاتصال، حاولي مجددًا'))},45000);
+   function fin(){clearTimeout(t);try{delete window[cb]}catch(e){}if(s.parentNode)s.parentNode.removeChild(s)}
+   window[cb]=function(j){fin();j&&j.ok?res(j.data):rej(new Error(j&&j.error||'حدث خطأ'))};s.onerror=function(){fin();rej(new Error('تعذّر الاتصال بالسكربت. إذا كان السكربت غير محدّث، انسخي الكود الجديد وانشري نسخة جديدة.'))};
+   s.onload=function(){setTimeout(function(){if(window[cb]){fin();rej(new Error('السكربت غير محدّث: انسخي الكود الجديد من صفحة الكود، وانشري نسخة جديدة (New version).'))}},60)};s.src=JISR_API+'?'+q+'&callback='+cb+'&_='+Date.now();document.head.appendChild(s)})}
 function login(){
   $('#out').style.display='none';
   if(!window.JISR_API){$('#v').innerHTML='<div class="card">لم يتم ربط السكربت بعد. بعد نشر السكربت يُضاف رابطه في <b dir="ltr">app/config.js</b>.</div>';return}
@@ -30,7 +34,7 @@ function list(){
         $('#res').innerHTML='<div class="ok">تم إنشاء المتجر ✅<br>المتجر: <a href="/'+r.slug+'/" target="_blank" dir="ltr">jisroman.com/'+r.slug+'/</a><br>لوحة التحكم: <a href="/'+r.slug+'/admin" target="_blank" dir="ltr">jisroman.com/'+r.slug+'/admin</a></div>';setTimeout(list,4000)
       }).catch(function(e){toast(e.message);b.disabled=false;b.textContent='إنشاء المتجر'})};
     document.querySelectorAll('[data-rp]').forEach(function(b){b.onclick=function(){var p=prompt('كلمة المرور الجديدة لمتجر '+b.dataset.rp+' (6 أحرف على الأقل)');if(!p)return;call('masterPass',{slug:b.dataset.rp,pass:p}).then(function(){toast('تم تغيير كلمة المرور')}).catch(function(e){toast(e.message)})}});
-  }).catch(function(e){var msg=e&&e.message||String(e);if(/fetch|network|Load failed/i.test(msg))msg='تعذّر الاتصال بالسكربت ('+msg+'). تأكدي من الإنترنت، أو أن النشر على Anyone.';localStorage.removeItem('jisr:master');login();$('#v').insertAdjacentHTML('afterbegin','<div class="card" style="background:#F8E5E3;color:#B03A2E;margin-bottom:12px">'+esc(msg)+'</div>')});
+  }).catch(function(e){var msg=e&&e.message||String(e);localStorage.removeItem('jisr:master');login();$('#v').insertAdjacentHTML('afterbegin','<div class="card" style="background:#F8E5E3;color:#B03A2E;margin-bottom:12px">'+esc(msg)+'</div>')});
 }
 $('#out').onclick=function(){localStorage.removeItem('jisr:master');login()};
 key()?list():login();
