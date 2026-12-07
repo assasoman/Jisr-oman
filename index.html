@@ -105,7 +105,7 @@ svg.ic{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.8;str
  </div></div>
  <div class="band"><h2>الأسعار</h2><div class="plans">
   <div class="plan main"><div class="ph"><b>تصميم المتجر</b><span>تُدفع مرة واحدة</span></div><div class="pp"><strong>49</strong> ر.ع</div>
-   <ul><li>تصميم متجر كامل بهويتك وشعارك وألوانك</li><li>رابط خاص لمتجرك على <bdi>jisroman.com</bdi></li><li>لوحة تحكم لإضافة المنتجات ومتابعة الطلبات</li><li>سلة مشتريات وصفحة لإتمام الطلب</li><li>إشعار بكل طلب جديد عبر واتساب</li><li>عرض التصميم عليك وتعديله قبل التسليم</li><li>دليل استخدام مختصر لإدارة متجرك</li><li>تشغيل المتجر لمدة سنة كاملة</li></ul></div>
+   <ul><li>تصميم متجر كامل بهويتك وشعارك وألوانك</li><li>رابط خاص لمتجرك على <bdi>jisroman.com</bdi></li><li>لوحة تحكم لإضافة المنتجات ومتابعة الطلبات</li><li>سلة مشتريات وصفحة لإتمام الطلب</li><li>استقبال الطلبات عبر واتساب، مع إشعار فوري على البريد الإلكتروني</li><li>عرض التصميم عليك وتعديله قبل التسليم</li><li>دليل استخدام مختصر لإدارة متجرك</li><li>تشغيل المتجر لمدة سنة كاملة</li></ul></div>
   <div class="plan"><div class="ph"><b>التجديد السنوي</b><span>في حال رغبتك في الاستمرار</span></div><div class="pp"><strong>19</strong> ر.ع / سنويًا</div>
    <ul><li>استمرار عمل متجرك ورابطه لسنة إضافية</li><li>الاستضافة وشهادة الأمان (HTTPS)</li><li>بقاء لوحة التحكم وبياناتك كما هي</li><li>دعم فني عند حدوث أي خلل</li></ul></div>
  </div></div>
@@ -119,5 +119,5 @@ const LOGO=`<svg viewBox="0 0 48 48"><rect width="48" height="48" rx="13" fill="
 $$('.lg').forEach(e=>e.innerHTML=LOGO);
 const I={store:'<path d="M4 9l1.5-5h13L20 9M4 9h16v11H4zM9 20v-6h6v6"/>',panel:'<rect x="3" y="4" width="18" height="16" rx="2"/><path d="M8 15v-3M12 15V9M16 15v-5"/>',cart:'<path d="M3 4h2l2.4 11h11L21 7H6.2"/><circle cx="9" cy="19" r="1.4"/><circle cx="18" cy="19" r="1.4"/>',guide:'<path d="M5 4h11l3 3v13H5z"/><path d="M9 11h6M9 15h6"/>'};
 const ic=k=>`<svg class="ic" viewBox="0 0 24 24">${I[k]}</svg>`;
-$('#get').innerHTML=[['store','متجر بهويتك','شعارك وألوانك على رابط خاص بك'],['panel','لوحة تحكم','المنتجات والطلبات والتقارير من جوالك'],['cart','سلة وطلبات','يصلك كل طلب على واتساب'],['guide','دليل استخدام','شرح مختصر لإدارة متجرك']].map(([k,t,d])=>`<div class="gi"><i>${ic(k)}</i><b>${t}</b><span>${d}</span></div>`).join('');
+$('#get').innerHTML=[['store','متجر بهويتك','شعارك وألوانك على رابط خاص بك'],['panel','لوحة تحكم','المنتجات والطلبات والتقارير من جوالك'],['cart','سلة وطلبات','الطلبات عبر واتساب وإشعار على بريدك'],['guide','دليل استخدام','شرح مختصر لإدارة متجرك']].map(([k,t,d])=>`<div class="gi"><i>${ic(k)}</i><b>${t}</b><span>${d}</span></div>`).join('');
 }</script></body></html>
