@@ -16,8 +16,8 @@ function call(a,p){p=p||{};p.a=a;p.master=key();return fetch(JISR_API,{method:'P
 function login(){
   $('#out').style.display='none';
   if(!window.JISR_API){$('#v').innerHTML='<div class="card">لم يتم ربط السكربت بعد. بعد نشر السكربت يُضاف رابطه في <b dir="ltr">app/config.js</b>.</div>';return}
-  $('#v').innerHTML='<form class="card f" id="lf" onsubmit="return false"><label>المفتاح الرئيسي<input name="k" type="password" required dir="ltr"></label><button class="btn" id="lb">دخول</button></form>';
-  $('#lb').onclick=function(){var f=$('#lf');if(!f.reportValidity())return;var b=this;b.disabled=true;b.textContent='جارٍ التحقق… (قد يأخذ عدة ثوانٍ)';localStorage.setItem('jisr:master',f.k.value.trim());list()}
+  $('#v').innerHTML='<form class="card f" id="lf" onsubmit="return false"><label>المفتاح الرئيسي<input name="k" type="text" autocomplete="off" autocapitalize="off" spellcheck="false" required dir="ltr"></label><button class="btn" id="lb">دخول</button></form>';
+  $('#lb').onclick=function(){var f=$('#lf');if(!f.reportValidity())return;var b=this;b.disabled=true;b.textContent='جارٍ التحقق… (قد يأخذ عدة ثوانٍ)';var v=f.k.value.trim(),m=v.match(/[a-f0-9]{14}/i);localStorage.setItem('jisr:master',m?m[0].toLowerCase():v);list()}
 }
 function list(){
   if(!$('#lf'))$('#v').innerHTML='<div class="card" style="color:var(--mu)">جارٍ تحميل المتاجر…</div>';
@@ -30,7 +30,7 @@ function list(){
         $('#res').innerHTML='<div class="ok">تم إنشاء المتجر ✅<br>المتجر: <a href="/'+r.slug+'/" target="_blank" dir="ltr">jisroman.com/'+r.slug+'/</a><br>لوحة التحكم: <a href="/'+r.slug+'/admin" target="_blank" dir="ltr">jisroman.com/'+r.slug+'/admin</a></div>';setTimeout(list,4000)
       }).catch(function(e){toast(e.message);b.disabled=false;b.textContent='إنشاء المتجر'})};
     document.querySelectorAll('[data-rp]').forEach(function(b){b.onclick=function(){var p=prompt('كلمة المرور الجديدة لمتجر '+b.dataset.rp+' (6 أحرف على الأقل)');if(!p)return;call('masterPass',{slug:b.dataset.rp,pass:p}).then(function(){toast('تم تغيير كلمة المرور')}).catch(function(e){toast(e.message)})}});
-  }).catch(function(e){toast(e.message);localStorage.removeItem('jisr:master');login()});
+  }).catch(function(e){var msg=e&&e.message||String(e);if(/fetch|network|Load failed/i.test(msg))msg='تعذّر الاتصال بالسكربت ('+msg+'). تأكدي من الإنترنت، أو أن النشر على Anyone.';localStorage.removeItem('jisr:master');login();$('#v').insertAdjacentHTML('afterbegin','<div class="card" style="background:#F8E5E3;color:#B03A2E;margin-bottom:12px">'+esc(msg)+'</div>')});
 }
 $('#out').onclick=function(){localStorage.removeItem('jisr:master');login()};
 key()?list():login();
