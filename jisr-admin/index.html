@@ -2,17 +2,17 @@
 <meta name="viewport" content="width=device-width,initial-scale=1"><title>إدارة متاجر جسر عُمان</title><meta name="robots" content="noindex">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;600&family=Readex+Pro:wght@500;600;700&display=swap">
-<link rel="stylesheet" href="/app/store.css?v=2"><link rel="stylesheet" href="/app/admin.css?v=2">
+<link rel="stylesheet" href="/app/store.css?v=3"><link rel="stylesheet" href="/app/admin.css?v=3">
 <style>.main{max-width:860px;margin:auto}.ok{background:#E3F3F0;border-radius:14px;padding:14px;margin-top:12px;font-size:14px;line-height:1.9}</style>
 </head><body class="adm"><main class="main">
 <div class="top"><h1>متاجر جسر عُمان</h1><div class="acts"><button class="sbtn alt" id="out" style="display:none">خروج</button></div></div>
 <div id="v"></div></main><div class="toast" id="toast"></div>
-<script src="/app/config.js?v=2"></script>
+<script src="/app/config.js?v=3"></script>
 <script>
 var $=function(s){return document.querySelector(s)},esc=function(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})};
 function toast(t){var e=$('#toast');e.textContent=t;e.classList.add('on');setTimeout(function(){e.classList.remove('on')},2600)}
 function key(){try{return localStorage.getItem('jisr:master')||''}catch(e){return''}}
-function call(a,p){p=p||{};p.a=a;p.master=key();return fetch(JISR_API,{method:'POST',body:JSON.stringify(p),headers:{'Content-Type':'text/plain;charset=utf-8'}}).then(function(r){return r.json()}).then(function(j){if(!j.ok)throw new Error(j.error);return j.data})}
+function call(a,p){p=p||{};p.a=a;p.master=key();p._=Date.now();var q=Object.keys(p).map(function(k){return encodeURIComponent(k)+'='+encodeURIComponent(p[k])}).join('&');return fetch(JISR_API+'?'+q,{method:'GET',redirect:'follow'}).then(function(r){return r.json()}).then(function(j){if(!j.ok)throw new Error(j.error);return j.data})}
 function login(){
   $('#out').style.display='none';
   if(!window.JISR_API){$('#v').innerHTML='<div class="card">لم يتم ربط السكربت بعد. بعد نشر السكربت يُضاف رابطه في <b dir="ltr">app/config.js</b>.</div>';return}
