@@ -122,12 +122,14 @@ svg.ic{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.8;str
 <style>
 .work{background:linear-gradient(180deg,#fff 0%,var(--bg) 100%);border-block:1px solid var(--line)}
 .work .wrap{max-width:1040px;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:48px;align-items:center}
-.shots{position:relative;display:flex;justify-content:center;gap:0}
-.shots .phone{width:min(230px,40vw)}
-.shots .phone:first-child{transform:rotate(-4deg) translateX(-18px);margin-top:40px}
-.shots .phone:last-child{transform:rotate(4deg) translateX(18px);z-index:1}
+.shots{display:flex;justify-content:center;gap:18px;align-items:flex-start}
+.shots .phone{width:min(220px,42vw);padding:8px;border-radius:34px}
+.shots .phone img{border-radius:27px}
+.shots .phone:before,.sty .phone:before{display:none}
+.shots .phone:first-child{margin-top:48px}
+
 .phone{justify-self:center;width:min(300px,78vw);border-radius:42px;background:#14212B;padding:11px;box-shadow:0 40px 80px -30px #12344D88,0 0 0 1px #ffffff12 inset;position:relative}
-.phone img{display:block;width:100%;border-radius:32px}
+.phone img{display:block;width:100%;height:auto;aspect-ratio:1/2;object-fit:cover;object-position:top;border-radius:32px}
 .phone:before{content:"";position:absolute;top:20px;left:50%;width:74px;height:20px;margin-left:-37px;border-radius:12px;background:#14212B;z-index:2}
 .case b.h{font-size:26px;display:block;margin:4px 0 8px}
 .case ul{list-style:none;display:grid;gap:10px;margin:18px 0 24px}
