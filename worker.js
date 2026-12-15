@@ -9,6 +9,11 @@ const STORES = {
   'alqaisar-print': 'مطبعة القيصر',
 };
 
+// Optional per-store layout (file in app/tpl/<name>.html). Stores not listed use the default layout.
+const TPL = {
+  'alqaisar-print': 'alqaisar',
+};
+
 const SLUG_RE = /^[a-z0-9-]{2,30}$/;
 
 function htmlEsc(s) {
@@ -20,7 +25,7 @@ function jsEsc(s) {
 }
 
 async function serveStore(slug, isAdmin, url, env) {
-  const tplPath = isAdmin ? '/app/tpl/admin.html' : '/app/tpl/index.html';
+  const tplPath = isAdmin ? '/app/tpl/admin.html' : '/app/tpl/' + (TPL[slug] || 'index') + '.html';
   const tpl = await env.ASSETS.fetch(new Request(new URL(tplPath, url)));
   if (!tpl.ok) return new Response('Template missing', { status: 500 });
   const name = STORES[slug];

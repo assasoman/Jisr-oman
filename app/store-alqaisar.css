@@ -1,0 +1,33 @@
+/* قالب مطبعة القيصر: يعتمد على ألوان المتجر (--p و--a) من الإعدادات */
+.aq{background:#FBF7FC;padding-bottom:84px}
+.aq .hd{background:#fff;border-bottom:1px solid #EFE6F2}
+.aq .brand img{border-radius:50%}
+.aq .hero{padding:18px 0 6px}
+.aq .banner{background:linear-gradient(135deg,var(--p),color-mix(in srgb,var(--p) 70%,#000));color:#fff;border-radius:28px;min-height:200px;padding:28px 24px;position:relative;overflow:hidden;display:flex;flex-direction:column;justify-content:center}
+.aq .banner::after{content:"";position:absolute;width:220px;height:220px;border-radius:50%;background:var(--a);opacity:.25;left:-70px;bottom:-90px}
+.aq .banner h1{font:700 30px/1.35 "Readex Pro";position:relative;z-index:1}
+.aq .banner p{font-size:16px;opacity:.9;margin-top:8px;position:relative;z-index:1}
+.aq .hero-btns{display:flex;gap:10px;margin-top:14px}
+.aq .hb{flex:1;height:50px;border-radius:999px;display:flex;align-items:center;justify-content:center;font:700 16px "Readex Pro";text-decoration:none;cursor:pointer;border:2px solid transparent}
+.aq .hb.main{background:var(--a);color:#2B1A33}
+.aq .hb.alt{background:#fff;color:var(--p);border-color:var(--p)}
+.aq .chips{display:flex;gap:10px;overflow-x:auto;padding:18px 0 6px;scrollbar-width:none}
+.aq .chips::-webkit-scrollbar{display:none}
+.aq .chip{flex:0 0 auto;height:42px;padding:0 18px;border-radius:999px;background:#fff;border:1.5px solid #E7DAEE;color:#3A2A44;font:600 15px "IBM Plex Sans Arabic";cursor:pointer}
+.aq .chip.on{background:var(--p);border-color:var(--p);color:#fff}
+.aq .sec-t h2{font:700 22px "Readex Pro";color:var(--p);margin:18px 0 12px}
+.aq .grid{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.aq .pc{background:#fff;border-radius:22px;overflow:hidden;box-shadow:0 10px 24px #7B3B8A14;border:0;text-align:right;cursor:pointer;display:flex;flex-direction:column}
+.aq .pc .im{aspect-ratio:1/1;background:#F5EEF8;position:relative}
+.aq .pc .im img{width:100%;height:100%;object-fit:cover;display:block}
+.aq .pc .tag{position:absolute;top:10px;right:10px;background:var(--a);color:#2B1A33;font:700 12px "Readex Pro";padding:4px 10px;border-radius:999px}
+.aq .pc .tag.out{background:#3A2A44;color:#fff}
+.aq .pc .tx{padding:12px 12px 14px}
+.aq .pc .nm{display:block;font:600 15px/1.4 "IBM Plex Sans Arabic";color:#2B1A33;min-height:42px}
+.aq .pc .price{font:700 17px "Readex Pro";color:var(--p);margin-top:6px}
+.aq .pc .price small{font-size:12px}
+.aq .ft{margin-top:30px;border-top:1px solid #EFE6F2;padding-top:16px;color:#6E5C78}
+.aq .bnav{position:fixed;bottom:0;left:0;right:0;background:#fff;border-top:1px solid #EFE6F2;display:flex;justify-content:space-around;padding:8px 6px calc(8px + env(safe-area-inset-bottom));z-index:20}
+.aq .bnav a,.aq .bnav button{flex:1;display:flex;flex-direction:column;align-items:center;gap:3px;font:600 12px "IBM Plex Sans Arabic";color:#6E5C78;text-decoration:none;background:none;border:0;cursor:pointer}
+.aq .bnav svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
+.aq .bnav a:first-child{color:var(--p)}
