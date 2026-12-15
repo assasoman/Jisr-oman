@@ -6,5 +6,12 @@
     "directory": ".",
     "binding": "ASSETS",
     "run_worker_first": true
-  }
+  },
+  "d1_databases": [
+    {
+      "binding": "DB",
+      "database_name": "jisr-db",
+      "database_id": "66491589-ac96-4baf-95fd-48d410eb6758"
+    }
+  ]
 }
