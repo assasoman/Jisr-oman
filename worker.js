@@ -6,7 +6,7 @@ const ROOT = 'jisroman.com';
 const RESERVED = new Set(['app', 'img', 'media', 'demo', 'jisr-admin', 'www']);
 
 const STORES = {
-  'alqaisarprint': 'مطبعة القيصر',
+  'alqaisar-print': 'مطبعة القيصر',
 };
 
 const SLUG_RE = /^[a-z0-9-]{2,30}$/;
