@@ -39,10 +39,49 @@ async function serveStore(slug, isAdmin, url, env) {
   });
 }
 
+// Backend proxy: the site calls /api, the Worker forwards to the Apps Script backend.
+// Store catalog reads are cached for 60 seconds at Cloudflare's edge, so repeat visits load fast.
+const APPS_SCRIPT = 'https://script.google.com/macros/s/AKfycbyWwptD9GuptU_EcIraBViXxzO0DXYcmmO6l5MEsZEPqtDXlqgA3uzdqMZMvIL4_K_q/exec';
+const CB_RE = /^__jisr\d+[a-z0-9]+$/;
+
+async function apiProxy(request, url) {
+  const cb = url.searchParams.get('callback') || '';
+  const a = url.searchParams.get('a') || '';
+  const store = url.searchParams.get('store') || '';
+  const jsonp = request.method === 'GET' && CB_RE.test(cb);
+
+  if (jsonp && a === 'catalog' && SLUG_RE.test(store)) {
+    const cache = typeof caches !== 'undefined' ? caches.default : null;
+    const key = new Request('https://cache.jisroman.internal/catalog/' + store);
+    let text = null;
+    if (cache) { const hit = await cache.match(key); if (hit) text = await hit.text(); }
+    if (!text) {
+      const qs = new URLSearchParams(url.search);
+      qs.delete('callback'); qs.delete('_');
+      const r = await fetch(APPS_SCRIPT + '?' + qs.toString());
+      text = await r.text();
+      let ok = false; try { ok = !!JSON.parse(text).ok; } catch (e) { }
+      if (ok && cache) await cache.put(key, new Response(text, { headers: { 'cache-control': 'max-age=60' } }));
+      if (!ok) return new Response(cb + '(' + JSON.stringify({ ok: false, error: 'تعذّر تحميل المتجر، حاول بعد قليل' }) + ');', { headers: { 'content-type': 'application/javascript; charset=utf-8', 'cache-control': 'no-store' } });
+    }
+    return new Response(cb + '(' + text + ');', { headers: { 'content-type': 'application/javascript; charset=utf-8', 'cache-control': 'no-store' } });
+  }
+
+  // Everything else goes straight through to the backend, unchanged.
+  const target = APPS_SCRIPT + url.search;
+  const init = { method: request.method, headers: { 'content-type': request.headers.get('content-type') || 'text/plain;charset=utf-8' } };
+  if (request.method === 'POST') init.body = await request.text();
+  const r = await fetch(target, init);
+  return new Response(r.body, { status: r.status, headers: { 'content-type': r.headers.get('content-type') || 'application/json', 'cache-control': 'no-store' } });
+}
+
 export default {
   async fetch(request, env) {
     const url = new URL(request.url);
     const host = url.hostname.toLowerCase();
+
+    // 0) Backend API (cached catalog reads)
+    if (url.pathname === '/api') return apiProxy(request, url);
 
     // 1) Subdomain: <slug>.jisroman.com
     if (host.endsWith('.' + ROOT)) {
