@@ -48,6 +48,8 @@ export default {
     if (host.endsWith('.' + ROOT)) {
       const sub = host.slice(0, -(ROOT.length + 1));
       if (sub !== 'www' && SLUG_RE.test(sub) && STORES[sub]) {
+        // Scripts, styles and images are real files: serve them as-is, not the store page.
+        if (/^\/(app|img|media)\//.test(url.pathname)) return env.ASSETS.fetch(request);
         const isAdmin = url.pathname === '/admin' || url.pathname === '/admin/';
         return serveStore(sub, isAdmin, url, env);
       }
