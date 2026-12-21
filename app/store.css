@@ -1,4 +1,4 @@
-:root{--p:#12344D;--a:#E8A93A;--bg:#F7F6F3;--card:#fff;--ink:#1D2730;--mu:#6B7782;--line:#E8E4DC;--ok:#0F9D8A;--r:18px}
+:root{--p:#225F5B;--a:#3E8E86;--bg:#FCFADD;--card:#fff;--ink:#16302E;--mu:#5E6B68;--line:#E6E1C4;--ok:#0F9D8A;--r:18px}
 *{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 html{scroll-behavior:smooth}
 body{font-family:"IBM Plex Sans Arabic",system-ui,sans-serif;background:var(--bg);color:var(--ink);line-height:1.6;min-height:100vh}

@@ -33,7 +33,7 @@
     var s = D.settings, r = document.documentElement.style;
     if (s.primary) r.setProperty('--p', s.primary); if (s.accent) r.setProperty('--a', s.accent);
     document.title = s.name || 'متجر';
-    var m = document.querySelector('meta[name=theme-color]'); if (m) m.content = s.primary || '#12344D';
+    var m = document.querySelector('meta[name=theme-color]'); if (m) m.content = s.primary || '#225F5B';
     $('#brand').innerHTML = (s.logo ? '<img src="' + esc(s.logo) + '" alt="">' : '<span class="ph">' + esc((s.name || 'م').trim().charAt(0)) + '</span>') + '<b>' + esc(s.name) + '</b>';
     $('#notice').innerHTML = s.notice ? esc(s.notice) : ''; $('#notice').style.display = s.notice ? '' : 'none';
     var b = $('#banner'); b.innerHTML = '<h1>' + esc(s.bannerTitle) + '</h1>' + (s.bannerText ? '<p>' + esc(s.bannerText) + '</p>' : '');
