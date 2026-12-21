@@ -9,7 +9,9 @@
   // ---------- local preview backend ----------
   function pad(n) { return (n < 10 ? '0' : '') + n; }
   function fmt(d, time) { return d.getFullYear() + '-' + pad(d.getMonth() + 1) + '-' + pad(d.getDate()) + (time ? ' ' + pad(d.getHours()) + ':' + pad(d.getMinutes()) : ''); }
-  var env = { now: function () { return fmt(new Date(), 1); }, today: function () { return fmt(new Date()); }, dayOffset: function (n) { return fmt(new Date(Date.now() + n * 864e5)); } };
+  var env = { now: function () { return fmt(new Date(), 1); }, today: function () { return fmt(new Date()); }, dayOffset: function (n) { return fmt(new Date(Date.now() + n * 864e5)); },
+    // emails go out through the live Apps Script (apps-script/mail.gs); preview only logs them in this browser
+    sendMail: function (to, subject, body, attachments) { try { var box = JSON.parse(localStorage.getItem('jisr:outbox') || '[]'); box.push({ to: to, subject: subject, files: (attachments || []).map(function (f) { return f.name + ' (' + Math.round(f.data.length * .75 / 1024) + ' KB)'; }), at: new Date().toISOString() }); localStorage.setItem('jisr:outbox', JSON.stringify(box.slice(-20))); } catch (e) { } } };
   var mem = {};
   var db = {
     all: function (t) { var k = 'jisr:' + store + ':' + t; if (!(k in mem)) { try { mem[k] = JSON.parse(localStorage.getItem(k) || '[]'); } catch (e) { mem[k] = []; } } return JSON.parse(JSON.stringify(mem[k])); },

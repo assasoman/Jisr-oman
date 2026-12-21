@@ -41,6 +41,7 @@
     var links = [];
     if (s.whatsapp) links.push('<a href="https://wa.me/' + esc(s.whatsapp) + '" target="_blank" rel="noopener">واتساب</a>');
     if (s.instagram) links.push('<a href="https://instagram.com/' + esc(String(s.instagram).replace(/^@/, '')) + '" target="_blank" rel="noopener">إنستقرام</a>');
+    if ((s.uvSizes || []).some(function (z) { return z.orderable; })) links.push('<a href="#" data-act="uv">طباعة UV</a>');
     links.push('<a href="#" data-act="track">تتبع طلبك</a>');
     $('#ftl').innerHTML = links.join(' · ');
     $('#fname').textContent = '© ' + new Date().getFullYear() + ' ' + (s.name || '');
@@ -107,28 +108,47 @@
   }
 
   // ---------- checkout ----------
-  var coupon = null;
+  var coupon = null, pendingUV = null;
   function showCheckout() {
-    var s = D.settings, L = lines(); if (!L.length) return showCart();
-    var sub = L.reduce(function (m, x) { return m + x.total; }, 0);
+    var s = D.settings, L = lines(); if (!L.length && !pendingUV) return showCart();
+    var sub = L.reduce(function (m, x) { return m + x.total; }, 0) + (pendingUV ? pendingUV.price : 0);
     var prev = {}; try { prev = JSON.parse(localStorage.getItem('jisr:buyer') || '{}'); } catch (e) { }
-    var regs = s.delivery || [];
+    var regs = s.delivery || [], shippers = s.shippers || [];
     var cod = String(s.payCOD) !== 'false', tr = String(s.payTransfer) === 'true';
+    // with shipping companies set up, the customer picks one that covers the region; otherwise the region fee applies
+    function shipOptions(region) { return shippers.filter(function (x) { return !x.regions || !x.regions.length || x.regions.indexOf(region) >= 0; }); }
     sheet('إتمام الطلب', '<form class="f" id="cf" onsubmit="return false">' +
+      (pendingUV ? '<div class="info"><b>طباعة UV ' + esc(pendingUV.size) + '</b> · ' + pendingUV.files.length + ' تصميم · ' + fm(pendingUV.price) + ' ' + esc(cur()) + ' <button type="button" id="uvx" style="margin-inline-start:8px">إزالة</button></div>' : '') +
       '<label>الاسم<input name="name" required autocomplete="name" value="' + esc(prev.name) + '"></label>' +
       '<label>رقم الهاتف<input name="phone" required inputmode="tel" autocomplete="tel" dir="ltr" style="text-align:right" value="' + esc(prev.phone) + '"></label>' +
-      '<label>المنطقة<select name="region" required><option value="">اختر المنطقة</option>' + regs.map(function (r) { return '<option value="' + esc(r.region) + '"' + (prev.region === r.region ? ' selected' : '') + '>' + esc(r.region) + ' — توصيل ' + fm(r.fee) + ' ' + esc(cur()) + '</option>'; }).join('') + '</select></label>' +
+      '<label>المنطقة<select name="region" required><option value="">اختر المنطقة</option>' + regs.map(function (r) { return '<option value="' + esc(r.region) + '"' + (prev.region === r.region ? ' selected' : '') + '>' + esc(r.region) + (shippers.length ? '' : ' — توصيل ' + fm(r.fee) + ' ' + esc(cur())) + '</option>'; }).join('') + '</select></label>' +
+      (shippers.length ? '<label>شركة التوصيل<select name="shipper" required></select></label>' : '') +
       '<label>العنوان<input name="address" placeholder="الولاية، الحي، أقرب معلم" value="' + esc(prev.address) + '"></label>' +
       '<label>ملاحظات (اختياري)<textarea name="note"></textarea></label>' +
       '<label>كوبون الخصم<div class="cp"><input name="coupon" dir="ltr" style="text-align:right" placeholder="إن وجد"><button type="button" id="ca">تطبيق</button></div></label><div id="cm" class="msg"></div>' +
       ((cod || tr) ? '<div class="pays">' + (cod ? '<label><input type="radio" name="pay" value="cod" checked>الدفع عند الاستلام</label>' : '') + (tr ? '<label><input type="radio" name="pay" value="transfer"' + (cod ? '' : ' checked') + '>تحويل بنكي</label>' : '') + '</div>' : '') +
       '<div class="tot" id="tot"></div></form>', '<button class="btn" id="go">تأكيد الطلب</button>');
     var f = $('#cf');
-    function totals() {
-      var r = regs.filter(function (x) { return x.region === f.region.value; })[0], del = r ? +r.fee : 0, d = coupon ? coupon.discount : 0;
-      $('#tot').innerHTML = '<div><span>المنتجات</span><span>' + fm(sub) + '</span></div>' + (d ? '<div style="color:var(--ok)"><span>الخصم (' + esc(coupon.code) + ')</span><span>−' + fm(d) + '</span></div>' : '') + '<div><span>التوصيل</span><span>' + (r ? fm(del) : '—') + '</span></div><div class="g"><span>الإجمالي</span><span>' + fm(sub - d + del) + ' ' + esc(cur()) + '</span></div>';
+    function fillShippers() {
+      if (!shippers.length) return;
+      var list = shipOptions(f.region.value);
+      f.shipper.innerHTML = '<option value="">' + (f.region.value ? 'اختر شركة التوصيل' : 'اختر المنطقة أولًا') + '</option>' + list.map(function (x) { return '<option value="' + esc(x.id) + '">' + esc(x.name) + ' — ' + fm(x.fee) + ' ' + esc(cur()) + '</option>'; }).join('');
+      f.shipper.disabled = !f.region.value;
     }
-    totals(); f.region.onchange = totals;
+    function totals() {
+      var known = false, del = 0, d = coupon ? coupon.discount : 0;
+      if (shippers.length) {
+        var sh = shipOptions(f.region.value).filter(function (x) { return x.id === f.shipper.value; })[0];
+        if (sh) { known = true; del = +sh.fee; }
+      } else {
+        var r = regs.filter(function (x) { return x.region === f.region.value; })[0];
+        if (r) { known = true; del = +r.fee; }
+      }
+      $('#tot').innerHTML = '<div><span>المنتجات</span><span>' + fm(sub) + '</span></div>' + (d ? '<div style="color:var(--ok)"><span>الخصم (' + esc(coupon.code) + ')</span><span>−' + fm(d) + '</span></div>' : '') + '<div><span>التوصيل</span><span>' + (known ? fm(del) : '—') + '</span></div><div class="g"><span>الإجمالي</span><span>' + fm(sub - d + del) + ' ' + esc(cur()) + '</span></div>';
+    }
+    fillShippers(); totals(); if ($('#uvx')) $('#uvx').onclick = function () { pendingUV = null; showCheckout(); };
+    f.region.onchange = function () { fillShippers(); totals(); };
+    if (shippers.length) f.shipper.onchange = totals;
     $('#ca').onclick = function () {
       var code = f.coupon.value.trim(); if (!code) return;
       Jisr.call('coupon', { code: code, subtotal: sub }).then(function (r) {
@@ -140,8 +160,8 @@
       var b = $('#go'); b.disabled = true; b.textContent = 'جارٍ الإرسال…';
       var buyer = { name: f.name.value, phone: f.phone.value, region: f.region.value, address: f.address.value };
       try { localStorage.setItem('jisr:buyer', JSON.stringify(buyer)); } catch (e) { }
-      Jisr.call('order', { name: buyer.name, phone: buyer.phone, region: buyer.region, address: buyer.address, note: f.note.value, coupon: coupon ? coupon.code : '', pay: f.pay ? f.pay.value : 'cod', items: cart.map(function (c) { return { id: c.id, qty: c.qty, opts: c.opts }; }) })
-        .then(function (r) { cart = []; saveCart(); coupon = null; done(r, buyer); refresh(); })
+      Jisr.call('order', { name: buyer.name, phone: buyer.phone, region: buyer.region, address: buyer.address, shipper: shippers.length ? f.shipper.value : '', note: f.note.value, coupon: coupon ? coupon.code : '', pay: f.pay ? f.pay.value : 'cod', uv: pendingUV ? { size: pendingUV.size, page: pendingUV.page, files: pendingUV.files } : null, items: cart.map(function (c) { return { id: c.id, qty: c.qty, opts: c.opts }; }) })
+        .then(function (r) { cart = []; saveCart(); coupon = null; pendingUV = null; done(r, buyer); refresh(); })
         .catch(function (e) { b.disabled = false; b.textContent = 'تأكيد الطلب'; toast(e.message); });
     };
   }
@@ -155,6 +175,72 @@
       (s.whatsapp ? '<a class="btn wa" target="_blank" rel="noopener" href="https://wa.me/' + esc(s.whatsapp) + '?text=' + encodeURIComponent(msg) + '">' + I.wa + 'أرسل الطلب عبر واتساب</a>' : '') + '<button class="btn alt" style="margin-top:8px" data-act="close">العودة للمتجر</button>');
   }
 
+  // ---------- UV print page ----------
+  // الزبون يرفع تصاميمه، والموقع يرتبها على صفحة A4 أو A3 بدقة الطباعة، وصاحب الموقع يحمّل الصفحة من لوحة الأدمن
+  var MAXFILE = 8 * 1024 * 1024;
+  function readFile(file) { return new Promise(function (ok, no) { var r = new FileReader(); r.onload = function () { ok(r.result); }; r.onerror = no; r.readAsDataURL(file); }); }
+  function showUV() {
+    var sizes = (D.settings.uvSizes || []).filter(function (z) { return z.orderable; });
+    if (!sizes.length) return;
+    var st = { size: sizes[0].name, items: [] };
+    function zone() { return sizes.filter(function (z) { return z.name === st.size; })[0]; }
+    function layout() {
+      var z = zone(), ds = st.items.map(function (x) { return x.d; }).filter(Boolean);
+      return UV.pack(ds, z.w, z.h);
+    }
+    function msg(t, bad) { var m = $('#uvm'); m.className = 'msg ' + (bad ? 'err' : 'ok'); m.textContent = t; m.hidden = !t; }
+    function draw() {
+      var z = zone(), cv = $('#uvc'); if (!cv) return;
+      cv.width = 420; cv.height = Math.round(420 * z.h / z.w);
+      if (!st.items.length) { var c = cv.getContext('2d'); c.fillStyle = '#fff'; c.fillRect(0, 0, cv.width, cv.height); c.fillStyle = '#999'; c.font = '20px sans-serif'; c.textAlign = 'center'; c.fillText('المعاينة تظهر هنا', cv.width / 2, cv.height / 2); return; }
+      var L = layout(); cv.getContext('2d').drawImage(UV.render(L, cv.width / z.w), 0, 0);
+      var miss = Object.keys(L.miss); if (miss.length) msg('ما دخل كل التصاميم بهذا المقاس. قللي الارتفاع، أو اختاري A3', true); else msg('', false);
+    }
+    function list() {
+      $('#uvl').innerHTML = st.items.map(function (x, i) {
+        var q = x.d && UV.quality(x.d), lvl = q ? (q.lvl === 'ok' ? '✓ جودة ممتازة' : q.lvl === 'mid' ? '⚠️ جودة متوسطة' : '⛔ جودة سيئة، ارفعي نسخة أوضح') : '';
+        return '<div class="uvi" style="display:flex;gap:8px;align-items:center;margin:8px 0"><span style="flex:1;font-size:14px">' + esc(x.name) + '<small style="display:block;color:var(--mu)">' + esc(lvl) + '</small></span>' +
+          '<input type="number" step="0.1" min="0.5" max="30" value="' + x.h + '" data-h="' + i + '" style="width:80px" title="الارتفاع بالسنتيمتر">سم' +
+          '<button type="button" data-rm="' + i + '" style="color:#C0392B">×</button></div>';
+      }).join('');
+    }
+    sheet('طباعة UV', '<div class="f">' +
+      '<div class="uvsz" style="display:flex;gap:10px">' + sizes.map(function (z) { return '<label style="flex:1;border:1px solid #ddd;border-radius:12px;padding:10px;text-align:center"><input type="radio" name="uvs" value="' + esc(z.name) + '"' + (z.name === st.size ? ' checked' : '') + '> <b>' + esc(z.name) + '</b><div style="font-size:13px">' + fm(z.price) + ' ' + esc(cur()) + '</div></label>'; }).join('') + '</div>' +
+      '<label>ارفعي تصاميمك (PNG أو JPG أو WEBP)<input type="file" id="uvf" accept="image/png,image/jpeg,image/webp" multiple></label>' +
+      '<div id="uvl"></div>' +
+      '<canvas id="uvc" style="width:100%;max-width:300px;background:#fff;border-radius:6px;display:block;margin:0 auto;box-shadow:0 8px 20px -12px #0006"></canvas>' +
+      '<div id="uvm" class="msg" hidden></div><p style="font-size:13px;color:var(--mu)">نرتب تصاميمك تلقائيًا على الصفحة بدقة الطباعة، وتُضاف الصفحة إلى طلبك.</p></div>',
+      '<button class="btn" id="uvgo">متابعة الطلب</button>');
+    Array.prototype.slice.call(document.querySelectorAll('[name=uvs]')).forEach(function (r) { r.onchange = function () { st.size = r.value; draw(); }; });
+    $('#uvf').onchange = function () {
+      var files = Array.prototype.slice.call(this.files || []); this.value = '';
+      files.forEach(function (file) {
+        if (file.size > MAXFILE) { msg('«' + file.name + '» أكبر من 8 ميغابايت', true); return; }
+        readFile(file).then(function (url) { return UV.prepare(url, 3.5, file.name).then(function (d) { st.items.push({ name: file.name, mime: file.type, url: url, h: 3.5, d: d }); list(); draw(); }); })
+          .catch(function () { msg('تعذّر فتح «' + file.name + '»', true); });
+      });
+    };
+    $('#uvl').onclick = function (e) { var b = e.target.closest('[data-rm]'); if (!b) return; st.items.splice(+b.dataset.rm, 1); list(); draw(); };
+    $('#uvl').onchange = function (e) { var inp = e.target.closest('[data-h]'); if (!inp) return; var x = st.items[+inp.dataset.h]; x.h = Math.min(30, Math.max(0.5, +inp.value || 3.5)); if (x.d) x.d.h = x.h; list(); draw(); };
+    $('#uvgo').onclick = function () {
+      if (!st.items.length) return msg('ارفعي تصميمًا واحدًا على الأقل', true);
+      var bad = st.items.filter(function (x) { return UV.quality(x.d).lvl === 'bad'; });
+      if (bad.length) return msg('«' + bad[0].name + '» جودتها سيئة. ارفعي نسخة أوضح أو قللي الارتفاع', true);
+      var L = layout();
+      if (Object.keys(L.miss).length) return msg('ما دخل كل التصاميم بهذا المقاس', true);
+      var size = st.items.reduce(function (m, x) { return m + x.url.length; }, 0);
+      if (size > 14e6) return msg('حجم التصاميم كبير، قللي عدد الملفات أو صغّريها', true);
+      var b = this; b.disabled = true; b.textContent = 'جارٍ تجهيز الصفحة…';
+      setTimeout(function () {
+        try {
+          var page = UV.render(L).toDataURL('image/jpeg', 0.92);
+          pendingUV = { size: st.size, price: zone().price, page: page, files: st.items.map(function (x) { return { name: x.name, mime: x.mime || 'image/png', data: x.url }; }) };
+          closeSheet(); showCheckout();
+        } catch (e) { b.disabled = false; b.textContent = 'متابعة الطلب'; msg('تعذّر تجهيز الصفحة، جربي ملفات أصغر', true); }
+      }, 50);
+    };
+    draw();
+  }
   // ---------- track ----------
   var FLOW = ['جديد', 'مؤكد', 'قيد التجهيز', 'تم الشحن', 'تم التسليم'];
   function showTrack() {
@@ -165,7 +251,8 @@
       Jisr.call('track', { no: f.no.value, phone: f.phone.value }).then(function (o) {
         var k = FLOW.indexOf(o.status);
         $('#tr').innerHTML = '<div class="info"><b>طلب #' + o.no + '</b> · ' + esc(o.date) + '\nالإجمالي: ' + fm(o.total) + ' ' + esc(cur()) + (o.track ? '\nرقم الشحنة: ' + esc(o.track) : '') + '</div>' +
-          (o.status === 'ملغي' ? '<p class="msg err" style="margin-top:14px;font-size:15px">تم إلغاء هذا الطلب</p>' : '<div class="tl">' + FLOW.map(function (s, i) { return '<div class="' + (i <= k ? 'on' : '') + '"><i></i>' + s + '</div>'; }).join('') + '</div>');
+          (o.status === 'ملغي' ? '<p class="msg err" style="margin-top:14px;font-size:15px">تم إلغاء هذا الطلب</p>' : '<div class="tl">' + FLOW.map(function (s, i) { return '<div class="' + (i <= k ? 'on' : '') + '"><i></i>' + s + '</div>'; }).join('') + '</div>') +
+          (o.files && o.files.length ? '<div class="info" style="margin-top:14px"><b>ملفاتك للتحميل</b>\n' + o.files.map(function (f) { return '<a href="' + esc(f.url) + '" target="_blank" rel="noopener" download style="display:block;margin-top:8px">⬇ ' + esc(f.name) + ' <small>(' + esc(f.product) + ')</small></a>'; }).join('') + '</div>' : '');
       }).catch(function (e) { $('#tr').innerHTML = '<p class="msg err" style="margin-top:12px">' + esc(e.message) + '</p>'; });
     };
   }
@@ -175,7 +262,7 @@
     var t = e.target.closest('[data-p],[data-cat],[data-act]'); if (!t) return;
     if (t.dataset.p) showProduct(t.dataset.p);
     else if ('cat' in t.dataset) { cat = t.dataset.cat; renderCats(); renderGrid(); }
-    else { e.preventDefault(); var a = t.dataset.act; if (a === 'cart') showCart(); if (a === 'checkout') showCheckout(); if (a === 'track') showTrack(); if (a === 'close') closeSheet(); }
+    else { e.preventDefault(); var a = t.dataset.act; if (a === 'cart') showCart(); if (a === 'checkout') showCheckout(); if (a === 'track') showTrack(); if (a === 'uv') showUV(); if (a === 'close') closeSheet(); }
   });
   $('#ov').onclick = closeSheet; $('#shx').onclick = closeSheet;
   document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && open) closeSheet(); });

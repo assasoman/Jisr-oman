@@ -199,6 +199,7 @@
       '<div class="two"><label>السعر (' + esc(cur()) + ')<input name="price" type="number" step="0.001" min="0" required value="' + esc(p.price) + '"></label><label>سعر الخصم (اختياري)<input name="sale" type="number" step="0.001" min="0" value="' + esc(p.sale == null ? '' : p.sale) + '"></label></div>' +
       '<label>المخزون (اتركه فارغًا إن كان غير محدود)<input name="stock" type="number" min="0" value="' + esc(p.stock == null ? '' : p.stock) + '"></label>' +
       '<label>الوصف<textarea name="desc">' + esc(p.desc) + '</textarea></label>' +
+      '<label>الملفات الرقمية (اختياري)<textarea name="files" dir="ltr" style="text-align:right" placeholder="اسم الملف | رابط https://...&#10;مثال: قص الكاميو | https://drive.google.com/...">' + esc((p.files || []).map(function (x) { return x.name + ' | ' + x.url; }).join('\n')) + '</textarea></label><small style="color:var(--mu)">يحمّلها الزبون من صفحة تتبع الطلب بعد ما تؤكد الطلب. استخدم روابط https.</small>' +
       '<label>الخيارات (مثل: اللون، الحجم)</label><div id="pop" style="display:grid;gap:8px"></div><button type="button" class="sbtn alt" id="poa" style="width:max-content">+ إضافة خيار</button>' +
       '<div class="tg">منتج مميز<small>يظهر أولًا في المتجر</small><label class="sw"><input type="checkbox" name="featured"' + (p.featured ? ' checked' : '') + '><span></span></label></div>' +
       '<div class="tg">إخفاء المنتج<small>لا يظهر للعملاء</small><label class="sw"><input type="checkbox" name="hidden"' + (p.hidden ? ' checked' : '') + '><span></span></label></div></form>',
@@ -214,6 +215,7 @@
     $('#psv').onclick = function () {
       var f = $('#pf'); if (!f.reportValidity()) return; var b = this; busy(b, true);
       call('productSave', { product: { id: p.id, name: f.name.value, cat: f.cat.value, price: f.price.value, sale: f.sale.value, stock: f.stock.value, desc: f.desc.value, images: imgs, featured: f.featured.checked, hidden: f.hidden.checked,
+        files: f.files.value.split(/\n/).map(function (ln) { var i = ln.indexOf('|'); return i < 0 ? null : { name: ln.slice(0, i).trim(), url: ln.slice(i + 1).trim() }; }).filter(function (x) { return x && x.url; }),
         options: opts.map(function (o) { return { name: o.name.trim(), values: o.values.split(/[,،]/).map(function (v) { return v.trim(); }).filter(Boolean) }; }) } })
         .then(function () { toast('تم حفظ المنتج'); closeSheet(); go('products'); }).catch(function () { busy(b, false); });
     };
@@ -266,8 +268,10 @@
   };
   // ---------- settings ----------
   V.settings = function () {
-    call('settings').then(function (s) {
-      var del = []; try { del = JSON.parse(s.delivery || '[]'); } catch (e) { }
+    Promise.all([call('settings'), call('products')]).then(function (res) {
+      var s = res[0], pl = res[1], del = [];
+      try { del = JSON.parse(s.delivery || '[]'); } catch (e) { }
+      var sh = jsonList(s.shippers), of = jsonList(s.offers), uvz = jsonList(s.uvSizes);
       var T = function (n, l, h) { return '<div class="tg">' + l + (h ? '<small>' + h + '</small>' : '') + '<label class="sw"><input type="checkbox" name="' + n + '"' + (String(s[n]) === 'true' ? ' checked' : '') + '><span></span></label></div>'; };
       var I2 = function (n, l, extra) { return '<label>' + l + '<input name="' + n + '" value="' + esc(s[n]) + '"' + (extra || '') + '></label>'; };
       $('#va').innerHTML = '<button class="sbtn" id="ssv">حفظ الإعدادات</button>';
@@ -276,14 +280,73 @@
         '<div class="two">' + I2('whatsapp', 'رقم واتساب الطلبات', ' dir="ltr" style="text-align:right" placeholder="968XXXXXXXX"') + I2('email', 'بريد إشعارات الطلبات', ' type="email" dir="ltr" style="text-align:right"') + '</div>' + I2('instagram', 'حساب إنستقرام', ' dir="ltr" style="text-align:right" placeholder="username"') + I2('notice', 'شريط تنبيه أعلى المتجر (اختياري)', ' placeholder="مثال: التوصيل مجاني للطلبات فوق 20 ر.ع"') + '</div>' +
         '<div class="card"><h3>التوصيل</h3><p style="color:var(--mu);font-size:13px">فعّل المناطق التي توصل إليها وحدد الرسوم.</p>' + del.map(function (d, i) { return '<div class="reg"><b style="font-size:14.5px">' + esc(d.region) + '</b><input type="number" step="0.001" min="0" data-fee="' + i + '" value="' + esc(d.fee) + '"><label class="sw"><input type="checkbox" data-on="' + i + '"' + (d.on !== false ? ' checked' : '') + '><span></span></label></div>'; }).join('') + '</div>' +
         '<div class="card"><h3>الدفع والطلبات</h3>' + T('payCOD', 'الدفع عند الاستلام') + T('payTransfer', 'التحويل البنكي') + '<label>بيانات التحويل البنكي<textarea name="transferInfo" placeholder="اسم البنك، اسم الحساب، رقم الحساب">' + esc(s.transferInfo) + '</textarea></label>' +
+        '<div class="tg" style="opacity:.55">Apple Pay<small>قريبًا، ما يظهر للزبائن حاليًا</small><label class="sw"><input type="checkbox" disabled><span></span></label></div>' +
         I2('minOrder', 'الحد الأدنى للطلب (0 = بلا حد)', ' type="number" step="0.001" min="0"') + T('open', 'المتجر يستقبل الطلبات', 'أوقفه مؤقتًا في الإجازات') + '</div>' +
+        '<div class="card"><h3>شركات التوصيل</h3><p style="color:var(--mu);font-size:13px">أضف الشركات اللي تشتغل معها. الزبون يشوف فقط الشركات المفعّلة اللي تغطي منطقته. إذا ما أضفت أي شركة، يطبق توصيل المنطقة.</p><div id="shl"></div><button type="button" class="sbtn alt" id="sha" style="width:max-content">+ أضف شركة</button></div>' +
+        '<div class="card"><h3>العروض والتخفيضات</h3><p style="color:var(--mu);font-size:13px">خصم بنسبة مئوية على منتج معين أو قسم كامل، مع تاريخ البداية والنهاية.</p><div id="ofl"></div><button type="button" class="sbtn alt" id="ofa" style="width:max-content">+ أضف عرض</button></div>' +
+        '<div class="card"><h3>طباعة UV</h3><p style="color:var(--mu);font-size:13px">الصفحة المرتبة والتصاميم تنرسل لإيميل المتجر (المحفوظ في الإعدادات) مع كل طلب طباعة. الزبون يشوف طباعة UV بعد ما تحددين السعر.</p>' +
+        '<div class="two">' + uvz.map(function (z, i) { return '<label>سعر ' + esc(z.name) + ' (' + esc(cur()) + ')<input type="number" step="0.001" min="0" data-uvp="' + i + '" value="' + esc(z.price) + '" placeholder="لاحقًا"></label>'; }).join('') + '</div></div>' +
         '<div class="card"><h3>كلمة المرور</h3><label>كلمة مرور جديدة<input type="password" id="np" autocomplete="new-password" dir="ltr" placeholder="6 أحرف على الأقل"></label><button type="button" class="sbtn alt" id="npb" style="width:max-content">تغيير كلمة المرور</button></div></form>';
       $('#npb').onclick = function () { var v = $('#np').value; call('passChange', { pass: v }).then(function () { $('#np').value = ''; toast('تم تغيير كلمة المرور'); }); };
+
+      // ----- shipping companies and offers (editable lists) -----
+      function jsonList(x) { try { var v = JSON.parse(x || '[]'); return Array.isArray(v) ? v : []; } catch (e) { return []; } }
+      function newId(p) { return p + Date.now().toString(36) + Math.random().toString(36).slice(2, 6); }
+      function readShip() {
+        sh = $$('.sr', $('#shl')).map(function (row, i) {
+          return { id: (sh[i] && sh[i].id) || newId('s'), name: row.querySelector('[data-sn]').value.trim(), fee: +row.querySelector('[data-sf]').value || 0,
+            on: row.querySelector('[data-son]').checked, regions: $$('[data-sr]', row).filter(function (c) { return c.checked; }).map(function (c) { return c.value; }) };
+        });
+      }
+      function drawShip() {
+        $('#shl').innerHTML = sh.map(function (x, i) {
+          return '<div class="sr" style="border:1px solid #ddd;border-radius:12px;padding:10px;margin:8px 0;display:grid;gap:8px">' +
+            '<div style="display:flex;gap:8px;align-items:center"><input data-sn value="' + esc(x.name) + '" placeholder="اسم الشركة" style="flex:1"><input data-sf type="number" step="0.001" min="0" value="' + esc(x.fee) + '" style="width:90px" title="رسوم التوصيل"><label class="sw"><input type="checkbox" data-son' + (x.on !== false ? ' checked' : '') + '><span></span></label><button type="button" class="sbtn alt" data-sdel="' + i + '" style="color:#C0392B">حذف</button></div>' +
+            '<div style="font-size:13px;color:var(--mu)">المناطق (ما تختار شي = كل المناطق)</div><div style="display:flex;flex-wrap:wrap;gap:6px">' +
+            del.map(function (d) { return '<label style="font-size:13px;display:flex;gap:4px;align-items:center"><input type="checkbox" data-sr value="' + esc(d.region) + '"' + ((x.regions || []).indexOf(d.region) >= 0 ? ' checked' : '') + '>' + esc(d.region) + '</label>'; }).join('') + '</div></div>';
+        }).join('') || '<p style="color:var(--mu)">ما فيه شركات بعد</p>';
+      }
+      $('#shl').onclick = function (e) { var b = e.target.closest('[data-sdel]'); if (!b) return; readShip(); sh.splice(+b.dataset.sdel, 1); drawShip(); };
+      $('#sha').onclick = function () { readShip(); sh.push({ id: newId('s'), name: '', fee: 0, on: true, regions: [] }); drawShip(); };
+
+      var prodList = (pl.products || []).map(function (p) { return { v: p.id, t: p.name }; });
+      var catList = (pl.categories || []).map(function (c) { return { v: c.name, t: c.name }; });
+      function targetOpts(scope, sel) {
+        return (scope === 'category' ? catList : prodList).map(function (o) { return '<option value="' + esc(o.v) + '"' + (o.v === sel ? ' selected' : '') + '>' + esc(o.t) + '</option>'; }).join('') || '<option value="">لا يوجد</option>';
+      }
+      function readOffers() {
+        of = $$('.or', $('#ofl')).map(function (row, i) {
+          return { id: (of[i] && of[i].id) || newId('f'), title: row.querySelector('[data-ot]').value.trim(), scope: row.querySelector('[data-os]').value,
+            target: row.querySelector('[data-ota]').value, percent: +row.querySelector('[data-op]').value || 0,
+            start: row.querySelector('[data-ost]').value, end: row.querySelector('[data-oen]').value, on: row.querySelector('[data-oon]').checked };
+        });
+      }
+      function drawOffers() {
+        $('#ofl').innerHTML = of.map(function (x, i) {
+          return '<div class="or" style="border:1px solid #ddd;border-radius:12px;padding:10px;margin:8px 0;display:grid;gap:8px">' +
+            '<div style="display:flex;gap:8px;align-items:center"><input data-ot value="' + esc(x.title) + '" placeholder="اسم العرض" style="flex:1"><label class="sw"><input type="checkbox" data-oon' + (x.on !== false ? ' checked' : '') + '><span></span></label><button type="button" class="sbtn alt" data-odel="' + i + '" style="color:#C0392B">حذف</button></div>' +
+            '<div style="display:flex;gap:8px;flex-wrap:wrap"><select data-os><option value="product"' + (x.scope !== 'category' ? ' selected' : '') + '>منتج</option><option value="category"' + (x.scope === 'category' ? ' selected' : '') + '>قسم</option></select>' +
+            '<select data-ota style="flex:1;min-width:140px">' + targetOpts(x.scope === 'category' ? 'category' : 'product', x.target) + '</select>' +
+            '<input data-op type="number" min="1" max="99" step="1" value="' + esc(x.percent) + '" style="width:90px" placeholder="الخصم %"></div>' +
+            '<div style="display:flex;gap:8px;flex-wrap:wrap"><label style="flex:1">من <input data-ost type="date" value="' + esc(x.start) + '"></label><label style="flex:1">إلى <input data-oen type="date" value="' + esc(x.end) + '"></label></div></div>';
+        }).join('') || '<p style="color:var(--mu)">ما فيه عروض بعد</p>';
+      }
+      $('#ofl').onchange = function (e) {
+        if (!e.target.matches('[data-os]')) return;
+        readOffers(); var i = $$('[data-os]', $('#ofl')).indexOf(e.target);
+        of[i].scope = e.target.value; of[i].target = ''; drawOffers();
+      };
+      $('#ofl').onclick = function (e) { var b = e.target.closest('[data-odel]'); if (!b) return; readOffers(); of.splice(+b.dataset.odel, 1); drawOffers(); };
+      $('#ofa').onclick = function () { readOffers(); of.push({ id: newId('f'), title: '', scope: 'product', target: '', percent: 10, start: '', end: '', on: true }); drawOffers(); };
+      drawShip(); drawOffers();
+
       $('#ssv').onclick = function () {
         var f = $('#sf'); if (!f.reportValidity()) return; var b = this; busy(b, true);
         $$('[data-fee]').forEach(function (x) { del[+x.dataset.fee].fee = +x.value || 0; }); $$('[data-on]').forEach(function (x) { del[+x.dataset.on].on = x.checked; });
-        var o = { delivery: JSON.stringify(del) };
+        readShip(); readOffers();
+        var o = { delivery: JSON.stringify(del), shippers: JSON.stringify(sh), offers: JSON.stringify(of) };
         ['whatsapp', 'email', 'instagram', 'notice', 'transferInfo', 'minOrder'].forEach(function (k) { o[k] = String(f[k].value).trim(); });
+        o.uvSizes = JSON.stringify(uvz.map(function (z, i) { var inp = $('[data-uvp="' + i + '"]'); return { name: z.name, w: z.w, h: z.h, price: inp ? (+inp.value || '') : z.price }; }));
         o.whatsapp = o.whatsapp.replace(/\D/g, ''); if (o.whatsapp.length === 8) o.whatsapp = '968' + o.whatsapp;
         ['payCOD', 'payTransfer', 'open'].forEach(function (k) { o[k] = f[k].checked ? 'true' : 'false'; });
         call('settingsSave', { settings: o }).then(function (r) { S = ov(r); me(); busy(b, false); toast('تم حفظ الإعدادات'); }).catch(function () { busy(b, false); });
