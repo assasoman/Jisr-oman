@@ -17,7 +17,7 @@ img{display:block;max-width:100%}
 .ib svg{width:21px;height:21px;stroke:var(--p);fill:none;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
 .ib i{position:absolute;top:-6px;left:-6px;min-width:21px;height:21px;border-radius:11px;background:var(--a);color:#fff;font:700 11px "Readex Pro";font-style:normal;display:flex;align-items:center;justify-content:center;padding:0 5px}
 .notice{background:var(--p);color:#fff;text-align:center;font-size:13.5px;padding:8px 14px}
-.banner{margin:16px 0 6px;border-radius:24px;background:linear-gradient(135deg,var(--p),color-mix(in srgb,var(--p) 70%,#000));color:#fff;padding:30px 24px;position:relative;overflow:hidden;min-height:170px;display:flex;flex-direction:column;justify-content:center}
+.banner{margin:16px 0 6px;border-radius:24px;background:var(--p);color:#fff;padding:30px 24px;position:relative;overflow:hidden;min-height:170px;display:flex;flex-direction:column;justify-content:center}
 .banner.img{background-size:cover;background-position:center}
 .banner.img:before{content:"";position:absolute;inset:0;background:linear-gradient(90deg,transparent,#0008)}
 .banner>*{position:relative}
@@ -105,3 +105,30 @@ img{display:block;max-width:100%}
 .pv{background:#FCF1DC;color:#7a5a1a;text-align:center;font-size:12.5px;padding:6px 10px}
 .skel{background:linear-gradient(90deg,#eee 0%,#f6f6f6 50%,#eee 100%);background-size:200% 100%;animation:sk 1.2s infinite;border-radius:var(--r);aspect-ratio:.78}
 @keyframes sk{to{background-position:-200% 0}}
+
+/* ---- هيكل مستوحى من الواجهة المرجعية: شريط متحرك، هيرو كبير، تنقل سفلي، هيدر فاتح ---- */
+.tick{background:var(--p);color:#fff;overflow:hidden;white-space:nowrap;font:600 13px "Readex Pro";height:34px;display:flex;align-items:center}
+.tick span{display:inline-block;padding-inline:28px;animation:tk 22s linear infinite}
+@keyframes tk{from{transform:translateX(0)}to{transform:translateX(100%)}}
+.hd{background:var(--bg)}
+.hd .ib[data-act=cart]{background:var(--p);border-color:var(--p);border-radius:50%;width:44px;height:44px}
+.hd .ib[data-act=cart] svg{stroke:#fff}
+.banner{min-height:340px;padding:44px 24px 40px;border-radius:0 0 28px 28px;margin:0 -16px 6px}
+.banner h1{font-size:clamp(28px,7vw,38px)}
+.bn-act{display:flex;gap:10px;margin-top:22px;flex-wrap:wrap}
+.bn-act a{display:inline-flex;align-items:center;justify-content:center;height:46px;padding:0 22px;border-radius:999px;font:700 15px "Readex Pro";text-decoration:none}
+.bn-b1{background:#fff;color:var(--p)}
+.bn-b2{border:1.5px solid #ffffff99;color:#fff}
+.tabs{position:fixed;bottom:0;left:0;right:0;z-index:40;display:flex;justify-content:space-around;background:var(--card);border-top:1px solid var(--line);padding:6px 4px calc(6px + env(safe-area-inset-bottom))}
+.tabs a,.tabs button{flex:1;display:flex;flex-direction:column;align-items:center;gap:2px;font:600 11.5px "Readex Pro";color:var(--mu);text-decoration:none;padding:4px 0}
+.tabs svg{width:22px;height:22px;stroke:currentColor;fill:none;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
+.tabs a:first-child{color:var(--p)}
+body{padding-bottom:76px}
+/* الهيرو: صورة كاملة كما هي (الافتراضي) */
+.banner.hero-img{padding:0;min-height:0;margin:16px 0 6px;border-radius:18px;background:none;overflow:hidden}
+.banner.hero-img:after{display:none}
+.banner.hero-img a{display:block}
+.banner.hero-img img{width:100%;height:auto;display:block}
+.subnav{display:flex;gap:6px;overflow-x:auto;padding:8px 16px;background:var(--bg);border-bottom:1px solid var(--line);scrollbar-width:none}
+.subnav::-webkit-scrollbar{display:none}
+.subnav a{flex:none;padding:7px 14px;border-radius:999px;font:600 14px "Readex Pro";color:var(--p);text-decoration:none;border:1px solid var(--line);background:var(--card)}

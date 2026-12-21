@@ -36,7 +36,11 @@
     var m = document.querySelector('meta[name=theme-color]'); if (m) m.content = s.primary || '#225F5B';
     $('#brand').innerHTML = (s.logo ? '<img src="' + esc(s.logo) + '" alt="">' : '<span class="ph">' + esc((s.name || 'م').trim().charAt(0)) + '</span>') + '<b>' + esc(s.name) + '</b>';
     $('#notice').innerHTML = s.notice ? esc(s.notice) : ''; $('#notice').style.display = s.notice ? '' : 'none';
-    var b = $('#banner'); b.innerHTML = '<h1>' + esc(s.bannerTitle) + '</h1>' + (s.bannerText ? '<p>' + esc(s.bannerText) + '</p>' : '');
+    var b = $('#banner');
+    if (!s.bannerImage) { b.classList.add('hero-img'); b.innerHTML = '<a href="#grid"><img src="app/hero.webp" alt="' + esc(s.bannerTitle || '') + '"></a>'; }
+    else { b.classList.remove('hero-img'); b.innerHTML = '<h1>' + esc(s.bannerTitle) + '</h1>' + (s.bannerText ? '<p>' + esc(s.bannerText) + '</p>' : '')+ '<div class="bn-act"><a class="bn-b1" href="#grid">تسوّق الآن</a>' + (s.whatsapp ? '<a class="bn-b2" href="https://wa.me/' + esc(String(s.whatsapp).replace(/\D/g, '')) + '" target="_blank" rel="noopener">واتساب</a>' : '') + '</div>' ; }
+    var wa = $('#wa'); if (wa && s.whatsapp) { wa.href = 'https://wa.me/' + String(s.whatsapp).replace(/\D/g, ''); wa.style.display = ''; }
+    var tk = $('#tick'); if (s.notice) { tk.innerHTML = '<span>' + esc(s.notice) + '</span><span>' + esc(s.notice) + '</span>'; tk.style.display = ''; } else { tk.style.display = 'none'; }
     if (s.bannerImage) { b.classList.add('img'); b.style.backgroundImage = 'url("' + s.bannerImage.replace(/"/g, '') + '")'; }
     var links = [];
     if (s.whatsapp) links.push('<a href="https://wa.me/' + esc(s.whatsapp) + '" target="_blank" rel="noopener">واتساب</a>');
