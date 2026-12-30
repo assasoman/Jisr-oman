@@ -1,0 +1,231 @@
+/* Jisr platform — homepage sections.
+   One registry for both sides: the storefront draws the page from it, the dashboard builds the design editor from it.
+   A store's page is settings.layout = [{ id, t: type, on: true|false, v: { ...fields } }, ...] */
+(function () {
+  var esc = function (s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); };
+  var nl = function (s) { return esc(s).replace(/\n/g, '<br>'); };
+  var safeUrl = function (u) { u = String(u || ''); return /^\/f\/[a-z0-9]+$/.test(u) || /^https:\/\//.test(u) ? u : ''; };
+
+  // field kinds: text, textarea, select, image, images, items, datetime, url
+  var TYPES = {
+    hero: {
+      label: 'الواجهة الرئيسية', hint: 'أول شي يشوفه الزبون', fixed: false, one: true,
+      fields: [
+        { k: 'style', l: 'الشكل', kind: 'select', opts: [['text', 'نص فقط'], ['image', 'صورة خلفية مع نص'], ['split', 'نص وصورة جنبه'], ['slides', 'بنرات تتبدل وحدها', 'banners'], ['photo', 'صورة كاملة بدون نص']] },
+        { k: 'title', l: 'العنوان', kind: 'text' }, { k: 'text', l: 'النص', kind: 'textarea' },
+        { k: 'btn', l: 'نص الزر', kind: 'text', ph: 'تسوّق الآن' },
+        { k: 'img', l: 'الصورة', kind: 'image', show: ['image', 'split', 'photo'] },
+        { k: 'imgs', l: 'صور البنرات (حتى 8، المقاس المناسب 1000 × 435)', kind: 'images', max: 8, show: ['slides'] },
+      ],
+      def: { style: 'text', title: 'أهلًا بك في متجرنا', text: 'اختر منتجاتك وأرسل طلبك بسهولة', btn: 'تسوّق الآن' },
+    },
+    cats: {
+      label: 'تصفح الأقسام', hint: 'أقسامك بصور كبيرة', one: true,
+      fields: [{ k: 'title', l: 'العنوان', kind: 'text' }, { k: 'style', l: 'الشكل', kind: 'select', opts: [['cards', 'بطاقات'], ['circles', 'دوائر']] }],
+      def: { title: 'تسوّق حسب القسم', style: 'cards' },
+    },
+    featured: {
+      label: 'منتجات مختارة', hint: 'شريط منتجات يتحرك بالعرض',
+      fields: [{ k: 'title', l: 'العنوان', kind: 'text' }, { k: 'mode', l: 'أي منتجات', kind: 'select', opts: [['featured', 'المنتجات المميزة'], ['new', 'الأحدث'], ['sale', 'عليها خصم']] }],
+      def: { title: 'الأكثر طلبًا', mode: 'featured' },
+    },
+    products: {
+      label: 'كل المنتجات', hint: 'قائمة المنتجات مع الفلترة بالأقسام', fixed: true,
+      fields: [{ k: 'title', l: 'العنوان', kind: 'text' }],
+      def: { title: 'كل المنتجات' },
+    },
+    offer: {
+      label: 'عرض بعدّاد', hint: 'شريط عرض مع عد تنازلي', pro: true, one: true,
+      fields: [{ k: 'title', l: 'العنوان', kind: 'text' }, { k: 'text', l: 'النص', kind: 'textarea' }, { k: 'until', l: 'ينتهي العرض في', kind: 'datetime' }, { k: 'btn', l: 'نص الزر', kind: 'text' }],
+      def: { title: 'عرض لفترة محدودة', text: 'خصم على منتجات مختارة', btn: 'شوف العرض', until: '' },
+    },
+    about: {
+      label: 'من نحن', hint: 'نبذة عن المشروع مع صورة',
+      fields: [{ k: 'title', l: 'العنوان', kind: 'text' }, { k: 'text', l: 'النص', kind: 'textarea' }, { k: 'img', l: 'صورة', kind: 'image' }],
+      def: { title: 'من نحن', text: '' },
+    },
+    reviews: {
+      label: 'آراء العملاء', hint: 'كلام عملائك عنك', pro: true, one: true,
+      fields: [{ k: 'title', l: 'العنوان', kind: 'text' }, { k: 'items', l: 'الآراء', kind: 'items', max: 12, sub: [{ k: 'name', l: 'الاسم' }, { k: 'text', l: 'الرأي', area: true }] }],
+      def: { title: 'آراء عملائنا', items: [] },
+    },
+    gallery: {
+      label: 'معرض الصور', hint: 'صور أعمالك أو محلك', pro: true,
+      fields: [{ k: 'title', l: 'العنوان', kind: 'text' }, { k: 'imgs', l: 'الصور (حتى 12)', kind: 'images', max: 12 }],
+      def: { title: 'من أعمالنا', imgs: [] },
+    },
+    faq: {
+      label: 'الأسئلة الشائعة', hint: 'أسئلة وأجوبة قابلة للفتح', pro: true, one: true,
+      fields: [{ k: 'title', l: 'العنوان', kind: 'text' }, { k: 'items', l: 'الأسئلة', kind: 'items', max: 15, sub: [{ k: 'q', l: 'السؤال' }, { k: 'a', l: 'الجواب', area: true }] }],
+      def: { title: 'الأسئلة الشائعة', items: [] },
+    },
+    contact: {
+      label: 'التواصل والموقع', hint: 'الواتساب وإنستقرام والعنوان وأوقات العمل', one: true,
+      fields: [{ k: 'title', l: 'العنوان', kind: 'text' }, { k: 'hours', l: 'أوقات العمل', kind: 'textarea', ph: 'السبت - الخميس: 9 ص - 10 م' }, { k: 'address', l: 'العنوان', kind: 'text' }, { k: 'map', l: 'رابط الموقع في خرائط Google', kind: 'url' }],
+      def: { title: 'تواصل معنا', hours: '', address: '', map: '' },
+    },
+    custom: {
+      label: 'طلب برفع صور', hint: 'للطباعة والطلبات المخصصة', feature: 'uv', one: true,
+      fields: [{ k: 'title', l: 'العنوان', kind: 'text' }, { k: 'text', l: 'النص', kind: 'text' }],
+      def: { title: 'اطلب تصميمك', text: 'ارفع صورك مع العدد والمقاس المطلوب' },
+    },
+  };
+  var ORDER = ['hero', 'offer', 'cats', 'featured', 'products', 'custom', 'about', 'gallery', 'reviews', 'faq', 'contact'];
+
+  function uid() { return 's' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6); }
+  function make(t, v) { var d = JSON.parse(JSON.stringify(TYPES[t].def)); for (var k in v || {}) d[k] = v[k]; return { id: uid(), t: t, on: true, v: d }; }
+  function jlist(x) { try { var v = JSON.parse(x || '[]'); return Array.isArray(v) ? v : []; } catch (e) { return []; } }
+
+  // a page for stores that never opened the designer, built from their old settings
+  function defaults(s) {
+    var banners = jlist(s.banners);
+    var hero = make('hero', { title: s.bannerTitle || TYPES.hero.def.title, text: s.bannerText || '' });
+    if (banners.length) { hero.v.style = 'slides'; hero.v.imgs = banners; }
+    else if (s.bannerImage) { hero.v.style = 'image'; hero.v.img = s.bannerImage; }
+    var L = [hero, make('featured'), make('products'), make('custom')];
+    if (s.whatsapp || s.instagram) L.push(make('contact'));
+    return L;
+  }
+  function layout(s) {
+    var L = jlist(s.layout).filter(function (x) { return x && TYPES[x.t]; });
+    if (!L.length) L = defaults(s);
+    if (!L.some(function (x) { return x.t === 'products'; })) L.push(make('products'));
+    L.forEach(function (x) { var d = TYPES[x.t].def; x.v = x.v || {}; for (var k in d) if (!(k in x.v)) x.v[k] = d[k]; if (!x.id) x.id = uid(); });
+    return L;
+  }
+  // may this store show this section?
+  function allowed(t, features, s) {
+    var T = TYPES[t]; if (!T) return false;
+    if (T.pro && features.indexOf('sections') < 0) return false;
+    if (T.feature) {
+      if (features.indexOf(T.feature) < 0) return false;
+      // on the storefront the section also needs at least one size with a price
+      if (s && Array.isArray(s.uvSizes)) return s.uvSizes.some(function (z) { return z.orderable; });
+    }
+    return true;
+  }
+
+  // ---------------- storefront renderers ----------------
+  var R = {};
+  R.hero = function (v, c) {
+    var style = v.style, btn = v.btn ? '<a class="bn-b1" href="#grid">' + esc(v.btn) + '</a>' : '';
+    var wa = c.s.whatsapp ? '<a class="bn-b2" href="https://wa.me/' + esc(String(c.s.whatsapp).replace(/\D/g, '')) + '" target="_blank" rel="noopener">واتساب</a>' : '';
+    var imgs = (v.imgs || []).map(safeUrl).filter(Boolean).slice(0, 8);
+    if (style === 'slides' && (c.features.indexOf('banners') < 0 || !imgs.length)) { style = imgs.length || safeUrl(v.img) ? 'photo' : 'text'; if (!v.img && imgs[0]) v = Object.assign({}, v, { img: imgs[0] }); }
+    var img = safeUrl(v.img);
+    if (style === 'slides') return '<section class="banner hero-img"><div class="slides">' + imgs.map(function (u, i) { return '<a href="#grid" class="sl' + (i ? '' : ' on') + '"><img src="' + esc(u) + '" alt="' + esc(v.title || '') + '"' + (i ? ' loading="lazy"' : '') + '></a>'; }).join('') + '</div>' + (imgs.length > 1 ? '<div class="dots">' + imgs.map(function (u, i) { return '<i' + (i ? '' : ' class="on"') + '></i>'; }).join('') + '</div>' : '') + '</section>';
+    if (style === 'photo' && img) return '<section class="banner hero-img"><a href="#grid"><img src="' + esc(img) + '" alt="' + esc(v.title || '') + '"></a></section>';
+    var txt = (v.title ? '<h1>' + esc(v.title) + '</h1>' : '') + (v.text ? '<p>' + nl(v.text) + '</p>' : '') + ((btn || wa) ? '<div class="bn-act">' + btn + wa + '</div>' : '');
+    if (style === 'split' && img) return '<section class="banner hero-split"><div class="hs-tx">' + txt + '</div><div class="hs-im"><img src="' + esc(img) + '" alt=""></div></section>';
+    if (style === 'image' && img) return '<section class="banner img" style="background-image:url(&quot;' + esc(img) + '&quot;)">' + txt + '</section>';
+    return '<section class="banner">' + txt + '</section>';
+  };
+  R.cats = function (v, c) {
+    var first = {}; c.D.products.forEach(function (p) { if (!first[p.cat] && p.images && p.images[0]) first[p.cat] = p.images[0]; });
+    var used = {}; c.D.products.forEach(function (p) { used[p.cat] = 1; });
+    var cs = c.D.categories.filter(function (x) { return used[x.id]; });
+    if (!cs.length) return '';
+    return head(v.title) + '<div class="s-cats ' + (v.style === 'circles' ? 'circ' : 'cards') + '">' + cs.map(function (x) {
+      var im = first[x.id] ? '<img loading="lazy" src="' + esc(first[x.id]) + '" alt="">' : '<span>' + esc(x.name.charAt(0)) + '</span>';
+      return '<button data-cat="' + esc(x.id) + '" data-jump="1"><i>' + im + '</i><b>' + esc(x.name) + '</b></button>';
+    }).join('') + '</div>';
+  };
+  R.featured = function (v, c) {
+    var L = c.D.products.slice();
+    if (v.mode === 'sale') L = L.filter(function (p) { return p.sale != null && p.sale > 0 && p.sale < p.price; });
+    else if (v.mode === 'new') L.sort(function (a, b) { return String(b.created || '').localeCompare(String(a.created || '')); });
+    else L = L.filter(function (p) { return p.featured; });
+    L = L.slice(0, 12);
+    if (!L.length) return '';
+    return head(v.title) + '<div class="s-row">' + L.map(c.card).join('') + '</div>';
+  };
+  R.products = function (v) {
+    return '<div class="sec-t" id="grid-top"><h2 id="gt" data-def="' + esc(v.title || 'كل المنتجات') + '">' + esc(v.title || 'كل المنتجات') + '</h2></div><nav class="chips" id="cats"></nav><div class="grid" id="grid"></div>';
+  };
+  R.offer = function (v) {
+    var until = v.until ? new Date(v.until).getTime() : 0;
+    if (until && until < Date.now()) return '';
+    return '<div class="s-offer"' + (until ? ' data-until="' + until + '"' : '') + '><div><b>' + esc(v.title) + '</b>' + (v.text ? '<p>' + nl(v.text) + '</p>' : '') + '</div>' +
+      (until ? '<div class="cd"><span><b data-u="d">0</b>يوم</span><span><b data-u="h">0</b>ساعة</span><span><b data-u="m">0</b>دقيقة</span><span><b data-u="s">0</b>ثانية</span></div>' : '') +
+      (v.btn ? '<a class="bn-b1" href="#grid">' + esc(v.btn) + '</a>' : '') + '</div>';
+  };
+  R.about = function (v) {
+    if (!v.text && !v.img) return '';
+    var img = safeUrl(v.img);
+    return '<div class="s-about">' + (img ? '<img loading="lazy" src="' + esc(img) + '" alt="">' : '') + '<div>' + (v.title ? '<h2>' + esc(v.title) + '</h2>' : '') + '<p>' + nl(v.text) + '</p></div></div>';
+  };
+  R.reviews = function (v) {
+    var L = (v.items || []).filter(function (x) { return x && x.text; });
+    if (!L.length) return '';
+    return head(v.title) + '<div class="s-row s-rev">' + L.map(function (x) { return '<figure><blockquote>' + nl(x.text) + '</blockquote><figcaption>' + esc(x.name || '') + '</figcaption></figure>'; }).join('') + '</div>';
+  };
+  R.gallery = function (v) {
+    var L = (v.imgs || []).map(safeUrl).filter(Boolean);
+    if (!L.length) return '';
+    return head(v.title) + '<div class="s-gal">' + L.map(function (u) { return '<a href="' + esc(u) + '" target="_blank" rel="noopener"><img loading="lazy" src="' + esc(u) + '" alt=""></a>'; }).join('') + '</div>';
+  };
+  R.faq = function (v) {
+    var L = (v.items || []).filter(function (x) { return x && x.q && x.a; });
+    if (!L.length) return '';
+    return head(v.title) + '<div class="s-faq">' + L.map(function (x) { return '<details><summary>' + esc(x.q) + '</summary><p>' + nl(x.a) + '</p></details>'; }).join('') + '</div>';
+  };
+  R.contact = function (v, c) {
+    var s = c.s, wa = String(s.whatsapp || '').replace(/\D/g, ''), ig = String(s.instagram || '').replace(/^@/, '');
+    var map = /^https:\/\/(www\.)?(google\.[a-z.]+\/maps|maps\.google\.[a-z.]+|maps\.app\.goo\.gl|goo\.gl\/maps)/.test(v.map || '') ? v.map : '';
+    var btns = (wa ? '<a class="btn" href="https://wa.me/' + esc(wa) + '" target="_blank" rel="noopener">واتساب</a>' : '') + (ig ? '<a class="btn alt" href="https://instagram.com/' + esc(ig) + '" target="_blank" rel="noopener">إنستقرام</a>' : '') + (map ? '<a class="btn alt" href="' + esc(map) + '" target="_blank" rel="noopener">الموقع على الخريطة</a>' : '');
+    if (!btns && !v.hours && !v.address) return '';
+    return '<div class="s-contact">' + (v.title ? '<h2>' + esc(v.title) + '</h2>' : '') + (v.address ? '<p>📍 ' + esc(v.address) + '</p>' : '') + (v.hours ? '<p>🕒 ' + nl(v.hours) + '</p>' : '') + (btns ? '<div class="acts">' + btns + '</div>' : '') + '</div>';
+  };
+  R.custom = function (v) {
+    return '<a class="uv-card" href="#" data-act="uv"><span class="uv-card-ic">＋</span><span class="uv-card-tx"><b>' + esc(v.title) + '</b><small>' + esc(v.text || '') + '</small></span><span class="uv-card-go">‹</span></a>';
+  };
+  function head(t) { return t ? '<div class="sec-t"><h2>' + esc(t) + '</h2></div>' : ''; }
+
+  // draw the whole page; c = { D, s, features, card(p) }
+  function page(c) {
+    var L = layout(c.s);
+    return L.filter(function (x) { return x.on !== false && allowed(x.t, c.features, c.s); }).map(function (x) {
+      var h = ''; try { h = R[x.t](x.v, c); } catch (e) { h = ''; }
+      return h ? '<section class="sx sx-' + x.t + '">' + h + '</section>' : '';
+    }).join('');
+  }
+  // moving parts after drawing: banner slides and offer countdowns
+  var timers = [];
+  function start(root) {
+    timers.forEach(clearInterval); timers = [];
+    (root || document).querySelectorAll('.slides').forEach(function (box) {
+      var els = box.querySelectorAll('.sl'), dots = box.parentNode.querySelectorAll('.dots i'), k = 0;
+      if (els.length < 2) return;
+      timers.push(setInterval(function () {
+        els[k].classList.remove('on'); if (dots[k]) dots[k].classList.remove('on');
+        k = (k + 1) % els.length; els[k].classList.add('on'); if (dots[k]) dots[k].classList.add('on');
+      }, 4500));
+    });
+    (root || document).querySelectorAll('[data-until]').forEach(function (el) {
+      var until = +el.dataset.until;
+      function tick() {
+        var ms = Math.max(0, until - Date.now()), t = Math.floor(ms / 1000);
+        var u = { d: Math.floor(t / 86400), h: Math.floor(t % 86400 / 3600), m: Math.floor(t % 3600 / 60), s: t % 60 };
+        for (var k in u) { var b = el.querySelector('[data-u="' + k + '"]'); if (b) b.textContent = u[k]; }
+        if (!ms) el.style.display = 'none';
+      }
+      tick(); timers.push(setInterval(tick, 1000));
+    });
+  }
+
+  // look and feel
+  var FONTS = { plex: ['IBM Plex Sans Arabic', 'خط بلكس (الافتراضي)'], tajawal: ['Tajawal', 'تجوّل'], cairo: ['Cairo', 'القاهرة'], almarai: ['Almarai', 'المراعي'], readex: ['Readex Pro', 'ريدكس'], noto: ['Noto Kufi Arabic', 'نوتو كوفي'] };
+  var SHAPES = { round: ['22px', 'دائري'], soft: ['12px', 'ناعم'], sharp: ['4px', 'حاد'] };
+  function applyLook(s) {
+    var f = FONTS[s.font] || FONTS.plex, r = SHAPES[s.shape] || SHAPES.round;
+    document.documentElement.style.setProperty('--r', r[0]);
+    if (s.font && s.font !== 'plex' && FONTS[s.font]) {
+      var id = 'jf-' + s.font;
+      if (!document.getElementById(id)) { var l = document.createElement('link'); l.id = id; l.rel = 'stylesheet'; l.href = 'https://fonts.googleapis.com/css2?family=' + encodeURIComponent(f[0]) + ':wght@400;500;700&display=swap'; document.head.appendChild(l); }
+      var st = document.getElementById('jf-style') || document.head.appendChild(Object.assign(document.createElement('style'), { id: 'jf-style' }));
+      st.textContent = 'body,h1,h2,h3,b,.btn,.price,.chip{font-family:"' + f[0] + '",system-ui,sans-serif}';
+    }
+  }
+
+  window.JisrSections = { TYPES: TYPES, ORDER: ORDER, FONTS: FONTS, SHAPES: SHAPES, layout: layout, make: make, allowed: allowed, page: page, start: start, applyLook: applyLook };
+})();

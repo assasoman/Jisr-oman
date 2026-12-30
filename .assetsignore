@@ -4,3 +4,4 @@ wrangler.jsonc
 .assetsignore
 .wrangler
 worker.js
+platform

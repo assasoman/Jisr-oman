@@ -1,0 +1,25 @@
+{
+  // Jisr platform: one Worker serves every store, the store dashboards and the owner panel.
+  "name": "jisr-platform",
+  "main": "src/worker.js",
+  "compatibility_date": "2026-01-01",
+  "assets": {
+    "directory": "./public",
+    "binding": "ASSETS",
+    "run_worker_first": true
+  },
+  "rules": [{ "type": "Text", "globs": ["**/*.sql"], "fallthrough": true }],
+  "d1_databases": [
+    {
+      "binding": "DB",
+      "database_name": "jisr-platform-db",
+      // ضعي هنا رقم قاعدة البيانات بعد إنشائها في Cloudflare (Storage & Databases > D1)
+      "database_id": "bb0607f1-2ae4-4b10-b108-9d58505aabe6"
+    }
+  ],
+  "vars": {
+    // الدومين الرئيسي للمنصة، مثل jisroman.com. اتركيه فاضي ما دامت المنصة على workers.dev
+    "ROOT_DOMAIN": ""
+  }
+  // كلمة مرور لوحة المالكة: Secret باسم MASTER_KEY (Settings > Variables and Secrets)
+}
