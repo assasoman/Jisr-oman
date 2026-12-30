@@ -1,0 +1,188 @@
+/* Jisr storefront themes. The store owner picks one in "تصميم المتجر".
+   Each theme only restyles the shared markup; --p / --a come from the store's own colors.
+   marsa  : clean editorial, a vertical color rule is its one signature
+   anaqa  : centered boutique, Naskh headings, tall photos, hairlines
+   souq   : bold market, solid color header, heavy type, offset-shadow cards */
+
+/* ---------- shared: drop the MR3T signatures ---------- */
+body[class*="th-"] .bubs,
+body[class*="th-"] .banner:after { display: none }
+body[class*="th-"] .tabs { left: 0; right: 0; bottom: 0; border-radius: 0; box-shadow: none; border: 0; border-top: 1px solid var(--line); padding: 6px 4px calc(6px + env(safe-area-inset-bottom)) }
+body[class*="th-"] { padding-bottom: 72px }
+body[class*="th-"] .banner { margin: 14px 0 6px; border-radius: var(--r) }
+body[class*="th-"] .banner.hero-img { padding: 0; min-height: 0 }
+
+/* =====================================================================
+   مرسى — marsa
+   ===================================================================== */
+body.th-marsa { --bg: #FFFFFF; --card: #FFFFFF; --ink: #15181C; --mu: #69707A; --line: #E5E7EB; font-family: "Rubik", "IBM Plex Sans Arabic", system-ui, sans-serif }
+body.th-marsa h1, body.th-marsa h2, body.th-marsa h3, body.th-marsa b, body.th-marsa .btn, body.th-marsa .price, body.th-marsa .chip,
+body.th-marsa .pc .nm, body.th-marsa .tabs a, body.th-marsa .subnav a { font-family: "Rubik", "IBM Plex Sans Arabic", system-ui, sans-serif }
+body.th-marsa .hd { background: #fff; border-bottom: 0; backdrop-filter: none }
+body.th-marsa .brand .ph { display: none }
+body.th-marsa .brand b { font-size: 22px; font-weight: 700; color: var(--ink); letter-spacing: -.01em }
+body.th-marsa .ib { border: 0; background: none; border-radius: 10px; width: 40px; height: 40px }
+body.th-marsa .hd .ib[data-act=cart] { background: var(--p); color: #fff }
+body.th-marsa .hd .ib[data-act=cart] svg { stroke: #fff }
+body.th-marsa .sbar input { border: 0; background: #F2F3F5; border-radius: 10px; height: 46px }
+body.th-marsa .sbar input:focus { box-shadow: 0 0 0 2px var(--p) }
+body.th-marsa .subnav { border-bottom: 1px solid var(--line); gap: 22px; padding: 0 16px }
+body.th-marsa .subnav a { border: 0; background: none; border-radius: 0; padding: 12px 0 10px; color: var(--mu); font-weight: 500; border-bottom: 2px solid transparent }
+body.th-marsa .subnav a:first-child { color: var(--ink); border-bottom-color: var(--p) }
+/* hero: big type with the color rule */
+body.th-marsa .banner { background: #fff; color: var(--ink); min-height: 0; padding: 26px 22px 26px 0; border-right: 6px solid var(--p); border-radius: 0; margin: 22px 0 10px }
+body.th-marsa .banner h1 { font-size: clamp(30px, 8vw, 46px); line-height: 1.15; font-weight: 700; letter-spacing: -.02em; max-width: 12em }
+body.th-marsa .banner p { color: var(--mu); font-size: 16px; max-width: 30em; margin-top: 10px }
+body.th-marsa .banner .bn-b1 { background: var(--p); color: #fff; border-radius: 10px }
+body.th-marsa .banner .bn-b2 { border: 1.5px solid var(--line); color: var(--ink); border-radius: 10px }
+body.th-marsa .banner.img, body.th-marsa .banner.hero-split { border-right: 0; padding: 30px 22px; border-radius: var(--r) }
+body.th-marsa .banner.img { color: #fff }
+body.th-marsa .banner.img p { color: #ffffffd9 }
+body.th-marsa .banner.hero-split { background: #F2F3F5 }
+body.th-marsa .banner.hero-img { border: 0; padding: 0 }
+body.th-marsa .sec-t h2 { color: var(--ink); font-size: 21px; font-weight: 700 }
+body.th-marsa .chip { border: 0; background: none; border-radius: 0; padding: 8px 2px; color: var(--mu); font-weight: 500; border-bottom: 2px solid transparent }
+body.th-marsa .chips { gap: 18px }
+body.th-marsa .chip.on { background: none; color: var(--ink); border-bottom-color: var(--p) }
+body.th-marsa .grid { grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 22px 14px }
+body.th-marsa .pc { border: 0; box-shadow: none; border-radius: 0; background: none }
+body.th-marsa .pc:hover { transform: none; box-shadow: none }
+body.th-marsa .pc .im { border-radius: var(--r); overflow: hidden; background: #F2F3F5 }
+body.th-marsa .pc .tx { padding: 10px 2px 0; gap: 2px }
+body.th-marsa .pc .nm { font-weight: 400; font-size: 14.5px; color: var(--ink) }
+body.th-marsa .pc .price { color: var(--ink); font-size: 15px; margin: 0 }
+body.th-marsa .tag { background: var(--p); border-radius: 6px }
+body.th-marsa .btn { border-radius: 10px; box-shadow: none }
+body.th-marsa .tabs a { font-weight: 500 }
+body.th-marsa .tabs a:first-child { color: var(--p) }
+body.th-marsa .sheet { border-radius: 14px }
+body.th-marsa .s-cats.cards i { border-radius: var(--r) }
+body.th-marsa .s-offer { background: var(--ink); border-radius: var(--r) }
+body.th-marsa .s-contact { background: #F2F3F5; border-radius: var(--r) }
+body.th-marsa .s-about, body.th-marsa .s-rev figure, body.th-marsa .s-faq details { border-color: var(--line); box-shadow: none }
+
+/* =====================================================================
+   أناقة — anaqa
+   ===================================================================== */
+body.th-anaqa { --bg: #FFFFFF; --card: #FFFFFF; --ink: #221C20; --mu: #7A7076; --line: #ECE6E9; font-family: "Noto Sans Arabic", "IBM Plex Sans Arabic", system-ui, sans-serif }
+body.th-anaqa h1, body.th-anaqa h2, body.th-anaqa h3, body.th-anaqa .brand b, body.th-anaqa .pd h3, body.th-anaqa .sh-h b { font-family: "Noto Naskh Arabic", "Amiri", serif; font-weight: 600 }
+body.th-anaqa b, body.th-anaqa .btn, body.th-anaqa .price, body.th-anaqa .chip, body.th-anaqa .pc .nm, body.th-anaqa .tabs a, body.th-anaqa .subnav a { font-family: "Noto Sans Arabic", "IBM Plex Sans Arabic", system-ui, sans-serif }
+body.th-anaqa .hd { background: #fff; border-bottom: 1px solid var(--line); backdrop-filter: none }
+body.th-anaqa .brand { justify-content: center; order: 2; flex: 1 0 100%; text-align: center }
+body.th-anaqa .brand .ph { display: none }
+body.th-anaqa .brand img { margin: 0 auto }
+body.th-anaqa .brand b { font-size: 28px; color: var(--ink); letter-spacing: 0 }
+body.th-anaqa .hd .wrap { justify-content: space-between }
+body.th-anaqa .ib { border: 0; background: none; width: 40px; height: 40px }
+body.th-anaqa .ib svg { stroke: var(--ink) }
+body.th-anaqa .hd .ib[data-act=cart] { background: none }
+body.th-anaqa .hd .ib[data-act=cart] svg { stroke: var(--ink) }
+body.th-anaqa .ib i { background: var(--p) }
+body.th-anaqa .sbar { order: 4 }
+body.th-anaqa .sbar input { border: 0; border-bottom: 1px solid var(--line); border-radius: 0; background: none; height: 44px; text-align: center; padding: 0 40px }
+body.th-anaqa .sbar input:focus { border-bottom-color: var(--ink) }
+body.th-anaqa .subnav { justify-content: center; border-bottom: 0; gap: 26px }
+body.th-anaqa .subnav a { border: 0; background: none; color: var(--mu); padding: 8px 0; font-weight: 400; font-size: 14px }
+body.th-anaqa .banner { background: color-mix(in srgb, var(--p) 8%, #fff); color: var(--ink); text-align: center; align-items: center; border-radius: 0; margin: 0 -16px 10px; padding: 56px 28px; min-height: 0 }
+body.th-anaqa .banner h1 { font-size: clamp(32px, 8vw, 50px); line-height: 1.35; max-width: 13em }
+body.th-anaqa .banner p { color: var(--mu); max-width: 28em; margin: 12px auto 0; font-size: 16px }
+body.th-anaqa .bn-act { justify-content: center }
+body.th-anaqa .banner .bn-b1 { background: var(--ink); color: #fff; border-radius: 2px; height: 46px; padding: 0 30px }
+body.th-anaqa .banner .bn-b2 { border: 1px solid var(--ink); color: var(--ink); border-radius: 2px }
+body.th-anaqa .banner.img { color: #fff }
+body.th-anaqa .banner.img p { color: #ffffffd9 }
+body.th-anaqa .banner.img .bn-b1 { background: #fff; color: var(--ink) }
+body.th-anaqa .banner.img .bn-b2 { border-color: #fff; color: #fff }
+body.th-anaqa .banner.hero-split { text-align: right; align-items: stretch }
+body.th-anaqa .banner.hero-img { margin: 0 -16px 10px; border-radius: 0 }
+body.th-anaqa .sec-t { justify-content: center; text-align: center }
+body.th-anaqa .sec-t h2 { color: var(--ink); font-size: 26px }
+body.th-anaqa .chips { justify-content: center }
+body.th-anaqa .chip { border: 1px solid var(--line); border-radius: 2px; background: none; color: var(--ink); font-weight: 400 }
+body.th-anaqa .chip.on { background: var(--ink); color: #fff; border-color: var(--ink) }
+body.th-anaqa .grid { grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 28px 14px }
+body.th-anaqa .pc { border: 0; box-shadow: none; border-radius: 0; text-align: center; background: none }
+body.th-anaqa .pc:hover { transform: none; box-shadow: none }
+body.th-anaqa .pc .im { aspect-ratio: 4 / 5; border-radius: 0; background: color-mix(in srgb, var(--p) 6%, #fff) }
+body.th-anaqa .pc .tx { padding: 12px 4px 0; align-items: center; gap: 4px }
+body.th-anaqa .pc .nm { font-weight: 400; font-size: 15px }
+body.th-anaqa .pc .price { color: var(--mu); font-weight: 400; font-size: 14.5px; margin: 0; justify-content: center }
+body.th-anaqa .tag { background: #fff; color: var(--ink); border: 1px solid var(--ink); border-radius: 0; font-weight: 500 }
+body.th-anaqa .btn { border-radius: 2px; box-shadow: none; background: var(--ink) }
+body.th-anaqa .btn.alt { background: #fff; color: var(--ink); border: 1px solid var(--ink) }
+body.th-anaqa .tabs a { font-weight: 400 }
+body.th-anaqa .sheet { border-radius: 4px }
+body.th-anaqa .s-cats.cards i { border-radius: 0; aspect-ratio: 4 / 5 }
+body.th-anaqa .s-cats b { font-weight: 400 }
+body.th-anaqa .s-offer { background: var(--ink); border-radius: 0; text-align: center; justify-items: center }
+body.th-anaqa .s-offer .bn-b1 { border-radius: 2px }
+body.th-anaqa .s-about { border: 0; border-radius: 0; background: none; text-align: center }
+body.th-anaqa .s-about h2 { color: var(--ink); font-size: 26px }
+body.th-anaqa .s-rev figure { border-radius: 0; text-align: center }
+body.th-anaqa .s-rev blockquote { font-family: "Noto Naskh Arabic", serif; font-size: 17px }
+body.th-anaqa .s-gal img { border-radius: 0 }
+body.th-anaqa .s-faq details { border-radius: 0; border-width: 0 0 1px; background: none; padding: 14px 2px }
+body.th-anaqa .s-contact { background: color-mix(in srgb, var(--p) 8%, #fff); border-radius: 0; text-align: center; justify-items: center }
+body.th-anaqa .s-contact h2 { color: var(--ink) }
+body.th-anaqa .s-contact .btn { border-radius: 2px }
+
+/* =====================================================================
+   سوق — souq
+   ===================================================================== */
+body.th-souq { --bg: #FFFFFF; --card: #FFFFFF; --ink: #1A1714; --mu: #5F5952; --line: #1A1714; font-family: "Cairo", "IBM Plex Sans Arabic", system-ui, sans-serif }
+body.th-souq h1, body.th-souq h2, body.th-souq h3, body.th-souq b, body.th-souq .btn, body.th-souq .price, body.th-souq .chip,
+body.th-souq .pc .nm, body.th-souq .tabs a, body.th-souq .subnav a { font-family: "Cairo", "IBM Plex Sans Arabic", system-ui, sans-serif }
+body.th-souq h1, body.th-souq h2, body.th-souq .brand b { font-weight: 800 }
+body.th-souq .hd { background: var(--p); border-bottom: 0; backdrop-filter: none }
+body.th-souq .brand b { color: #fff; font-size: 21px }
+body.th-souq .brand .ph { background: #fff; color: var(--p); border-radius: 8px }
+body.th-souq .ib { background: transparent; border: 2px solid #fff; border-radius: 8px }
+body.th-souq .ib svg { stroke: #fff }
+body.th-souq .hd .ib[data-act=cart] { background: #fff }
+body.th-souq .hd .ib[data-act=cart] svg { stroke: var(--p) }
+body.th-souq .ib i { background: var(--a); color: #fff; border: 2px solid var(--p) }
+body.th-souq .sbar input { border: 0; border-radius: 8px; background: #fff; height: 46px; font-weight: 600 }
+body.th-souq .sbar input:focus { box-shadow: 0 0 0 3px var(--a) }
+body.th-souq .subnav { background: var(--p); border-bottom: 3px solid var(--ink); padding-top: 0 }
+body.th-souq .subnav a { background: none; border: 0; color: #ffffffcc; font-weight: 700; border-radius: 0; padding: 6px 4px 10px }
+body.th-souq .subnav a:first-child { color: #fff; box-shadow: inset 0 -3px 0 #fff }
+body.th-souq .banner { background: var(--a); color: var(--ink); border: 3px solid var(--ink); border-radius: min(var(--r), 12px); box-shadow: 6px 6px 0 var(--ink); margin: 18px 6px 16px 0; padding: 30px 22px; min-height: 0 }
+body.th-souq .banner h1 { font-size: clamp(32px, 9vw, 52px); line-height: 1.1; color: var(--ink) }
+body.th-souq .banner p { color: var(--ink); font-weight: 600; margin-top: 8px }
+body.th-souq .banner .bn-b1 { background: var(--ink); color: #fff; border-radius: 8px }
+body.th-souq .banner .bn-b2 { border: 2px solid var(--ink); color: var(--ink); border-radius: 8px }
+body.th-souq .banner.img { color: #fff }
+body.th-souq .banner.img h1, body.th-souq .banner.img p { color: #fff }
+body.th-souq .banner.img .bn-b1 { background: var(--a); color: var(--ink) }
+body.th-souq .banner.img .bn-b2 { border-color: #fff; color: #fff }
+body.th-souq .banner.hero-split { background: #fff }
+body.th-souq .banner.hero-img { overflow: hidden }
+body.th-souq .sec-t h2 { color: var(--ink); font-size: 24px }
+body.th-souq .chip { border: 2px solid var(--ink); border-radius: 8px; color: var(--ink); font-weight: 700; background: #fff }
+body.th-souq .chip.on { background: var(--ink); color: #fff; border-color: var(--ink) }
+body.th-souq .grid { grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 18px 14px }
+body.th-souq .pc { border: 2px solid var(--ink); border-radius: min(var(--r), 10px); box-shadow: 4px 4px 0 var(--ink) }
+body.th-souq .pc:hover { transform: translate(-1px, -1px); box-shadow: 5px 5px 0 var(--ink) }
+body.th-souq .pc .im { border-bottom: 2px solid var(--ink); background: color-mix(in srgb, var(--a) 18%, #fff) }
+body.th-souq .pc .nm { font-weight: 700 }
+body.th-souq .pc .price { color: var(--p); font-weight: 800; margin: 0 }
+body.th-souq .tag { background: var(--a); color: var(--ink); border: 2px solid var(--ink); border-radius: 6px; transform: rotate(-4deg); font-weight: 800 }
+body.th-souq .btn { border-radius: 8px; box-shadow: 3px 3px 0 var(--ink); border: 2px solid var(--ink); font-weight: 800 }
+body.th-souq .btn.alt { background: #fff; color: var(--ink) }
+body.th-souq .tabs { background: var(--p); border-top: 3px solid var(--ink) }
+body.th-souq .tabs a { color: #ffffffb3; font-weight: 700 }
+body.th-souq .tabs svg { stroke: currentColor }
+body.th-souq .tabs a:first-child { color: #fff }
+body.th-souq .sheet { border-radius: 12px; border: 3px solid var(--ink) }
+body.th-souq .s-cats.cards i { border: 2px solid var(--ink); border-radius: 10px; box-shadow: 3px 3px 0 var(--ink) }
+body.th-souq .s-cats.circ i { border: 2px solid var(--ink) }
+body.th-souq .s-cats b { font-weight: 800 }
+body.th-souq .s-offer { background: var(--p); border: 3px solid var(--ink); box-shadow: 5px 5px 0 var(--ink); border-radius: 12px }
+body.th-souq .s-offer .bn-b1 { background: var(--a); color: var(--ink); border: 2px solid var(--ink); border-radius: 8px }
+body.th-souq .s-about, body.th-souq .s-rev figure, body.th-souq .s-faq details { border: 2px solid var(--ink); border-radius: 10px; box-shadow: 3px 3px 0 var(--ink) }
+body.th-souq .s-about h2, body.th-souq .s-contact h2 { color: var(--ink) }
+body.th-souq .s-gal img { border: 2px solid var(--ink); border-radius: 8px }
+body.th-souq .s-contact { background: var(--a); border: 3px solid var(--ink); border-radius: 12px }
+body.th-souq .ft { border-top: 3px solid var(--ink) }
+
+@media (prefers-reduced-motion: reduce) { body.th-souq .pc:hover { transform: none } }

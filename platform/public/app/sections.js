@@ -214,18 +214,26 @@
   }
 
   // look and feel
-  var FONTS = { plex: ['IBM Plex Sans Arabic', 'خط بلكس (الافتراضي)'], tajawal: ['Tajawal', 'تجوّل'], cairo: ['Cairo', 'القاهرة'], almarai: ['Almarai', 'المراعي'], readex: ['Readex Pro', 'ريدكس'], noto: ['Noto Kufi Arabic', 'نوتو كوفي'] };
+  var THEMES = { marsa: ['مرسى', 'نظيف وبسيط، يناسب أغلب المتاجر'], anaqa: ['أناقة', 'هادي وراقي، للخدمات والبوتيكات'], souq: ['سوق', 'جريء وملوّن، للمطاعم والطلبات'] };
+  var THEME_FONTS = { marsa: 'family=Rubik:wght@400;500;700', anaqa: 'family=Noto+Naskh+Arabic:wght@500;600;700&family=Noto+Sans+Arabic:wght@400;500;700', souq: 'family=Cairo:wght@500;600;700;800' };
+  var FONTS = { auto: ['', 'خط الثيم'], plex: ['IBM Plex Sans Arabic', 'بلكس'], tajawal: ['Tajawal', 'تجوّل'], cairo: ['Cairo', 'القاهرة'], almarai: ['Almarai', 'المراعي'], readex: ['Readex Pro', 'ريدكس'], noto: ['Noto Kufi Arabic', 'نوتو كوفي'] };
   var SHAPES = { round: ['22px', 'دائري'], soft: ['12px', 'ناعم'], sharp: ['4px', 'حاد'] };
+  function addFont(id, q) {
+    if (document.getElementById(id)) return;
+    var l = document.createElement('link'); l.id = id; l.rel = 'stylesheet'; l.href = 'https://fonts.googleapis.com/css2?' + q + '&display=swap'; document.head.appendChild(l);
+  }
   function applyLook(s) {
-    var f = FONTS[s.font] || FONTS.plex, r = SHAPES[s.shape] || SHAPES.round;
+    var th = THEMES[s.theme] ? s.theme : 'marsa', f = FONTS[s.font] || FONTS.auto, r = SHAPES[s.shape] || SHAPES.round;
+    var b = document.body;
+    if (b) { b.className = b.className.replace(/\bth-\w+/g, '').trim(); b.classList.add('th-' + th); }
+    addFont('jt-' + th, THEME_FONTS[th]);
     document.documentElement.style.setProperty('--r', r[0]);
-    if (s.font && s.font !== 'plex' && FONTS[s.font]) {
-      var id = 'jf-' + s.font;
-      if (!document.getElementById(id)) { var l = document.createElement('link'); l.id = id; l.rel = 'stylesheet'; l.href = 'https://fonts.googleapis.com/css2?family=' + encodeURIComponent(f[0]) + ':wght@400;500;700&display=swap'; document.head.appendChild(l); }
+    if (s.font && s.font !== 'auto' && FONTS[s.font]) {
+      addFont('jf-' + s.font, 'family=' + encodeURIComponent(f[0]) + ':wght@400;500;700');
       var st = document.getElementById('jf-style') || document.head.appendChild(Object.assign(document.createElement('style'), { id: 'jf-style' }));
-      st.textContent = 'body,h1,h2,h3,b,.btn,.price,.chip{font-family:"' + f[0] + '",system-ui,sans-serif}';
+      st.textContent = 'body[class] ,body[class] h1,body[class] h2,body[class] h3,body[class] b,body[class] .btn,body[class] .price,body[class] .chip,body[class] .pc .nm,body[class] .brand b{font-family:"' + f[0] + '",system-ui,sans-serif!important}';
     }
   }
 
-  window.JisrSections = { TYPES: TYPES, ORDER: ORDER, FONTS: FONTS, SHAPES: SHAPES, layout: layout, make: make, allowed: allowed, page: page, start: start, applyLook: applyLook };
+  window.JisrSections = { TYPES: TYPES, ORDER: ORDER, THEMES: THEMES, FONTS: FONTS, SHAPES: SHAPES, layout: layout, make: make, allowed: allowed, page: page, start: start, applyLook: applyLook };
 })();

@@ -40,7 +40,8 @@ const FEATURE_SETTINGS = { offers: 'offers', shippers: 'shippers', banners: 'ban
 // homepage sections (see public/app/sections.js)
 const SECTION_TYPES = new Set(['hero', 'cats', 'featured', 'products', 'offer', 'about', 'reviews', 'gallery', 'faq', 'contact', 'custom']);
 const PRO_SECTIONS = new Set(['offer', 'reviews', 'gallery', 'faq']);
-const FONTS = new Set(['plex', 'tajawal', 'cairo', 'almarai', 'readex', 'noto']);
+const FONTS = new Set(['auto', 'plex', 'tajawal', 'cairo', 'almarai', 'readex', 'noto']);
+const THEMES = new Set(['marsa', 'anaqa', 'souq']);
 const SHAPES = new Set(['round', 'soft', 'sharp']);
 function cleanLayout(raw, has) {
   let L; try { L = typeof raw === 'string' ? JSON.parse(raw || '[]') : raw; } catch (e) { return '[]'; }
@@ -181,7 +182,7 @@ async function applyPreset(env, slug, kind, { name, look = true, cats = true } =
   Core.seedIfEmpty(db);
   const set = { layout: JSON.stringify(presetLayout(kind)), kind: PRESETS[kind] ? kind : 'shop', menuLabel: P.settings.menuLabel };
   if (name) set.name = name;
-  if (look) Object.assign(set, { primary: P.settings.primary, accent: P.settings.accent, font: P.settings.font, shape: P.settings.shape });
+  if (look) Object.assign(set, { primary: P.settings.primary, accent: P.settings.accent, theme: P.settings.theme, font: 'auto', shape: P.settings.shape });
   Core.ADM.settingsSave(db, { settings: set });
   if (cats && !db.all('categories').length) P.categories.forEach((c) => Core.ADM.categorySave(db, { category: { name: c } }));
   await db.commit();
@@ -336,6 +337,7 @@ async function storeApi(env, p, ctx) {
     for (const k of Object.keys(p.settings)) if (FEATURE_SETTINGS[k] && !has(FEATURE_SETTINGS[k])) delete p.settings[k];
     if ('layout' in p.settings) p.settings.layout = cleanLayout(p.settings.layout, has);
     if ('font' in p.settings && !FONTS.has(p.settings.font)) delete p.settings.font;
+    if ('theme' in p.settings && !THEMES.has(p.settings.theme)) delete p.settings.theme;
     if ('shape' in p.settings && !SHAPES.has(p.settings.shape)) delete p.settings.shape;
   }
 

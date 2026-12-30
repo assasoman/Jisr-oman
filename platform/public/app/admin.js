@@ -492,13 +492,13 @@
     call('settings').then(function (s) {
       S = ov(s); me();
       var SX = JisrSections, T = SX.TYPES, L = SX.layout(s);
-      var look = { primary: s.primary || '#225F5B', accent: s.accent || '#3E8E86', font: s.font || 'plex', shape: s.shape || 'round' };
+      var look = { theme: s.theme || 'marsa', primary: s.primary || '#225F5B', accent: s.accent || '#3E8E86', font: s.font || 'auto', shape: s.shape || 'round' };
       var feats = (S._plan && S._plan.features) || [];
       var saveT = 0;
       function save() {
         clearTimeout(saveT);
         saveT = setTimeout(function () {
-          call('settingsSave', { settings: { layout: JSON.stringify(L), primary: look.primary, accent: look.accent, font: look.font, shape: look.shape } })
+          call('settingsSave', { settings: { layout: JSON.stringify(L), theme: look.theme, primary: look.primary, accent: look.accent, font: look.font, shape: look.shape } })
             .then(function (r) { S = ov(r); theme(S); toast('تم الحفظ'); });
         }, 500);
       }
@@ -507,6 +507,7 @@
       var opt = function (list, cur) { return Object.keys(list).map(function (k) { return '<option value="' + k + '"' + (k === cur ? ' selected' : '') + '>' + esc(list[k][1]) + '</option>'; }).join(''); };
       $('#va').innerHTML = '<a class="sbtn alt" href="' + HOME + '" target="_blank" rel="noopener">معاينة المتجر</a>';
       $('#vb').innerHTML = '<div class="card f"><h3>الشكل العام</h3>' +
+        '<label>الثيم</label><div class="dpick" id="dth" style="margin-bottom:8px">' + Object.keys(SX.THEMES).map(function (k) { return '<button type="button" data-th="' + k + '"' + (k === look.theme ? ' style="border-color:var(--p);box-shadow:0 0 0 2px var(--p)"' : '') + '><b>' + esc(SX.THEMES[k][0]) + '</b><small>' + esc(SX.THEMES[k][1]) + '</small></button>'; }).join('') + '</div>' +
         '<div class="two"><label>اللون الأساسي<input type="color" id="dp" value="' + esc(look.primary) + '"></label><label>اللون الثانوي<input type="color" id="da" value="' + esc(look.accent) + '"></label></div>' +
         '<div class="two"><label>الخط<select id="df">' + opt(SX.FONTS, look.font) + '</select></label><label>الزوايا<select id="dsh">' + opt(SX.SHAPES, look.shape) + '</select></label></div>' +
         '<button type="button" class="sbtn alt" id="dpre" style="width:max-content">تغيير القالب</button></div>' +
@@ -523,6 +524,11 @@
             call('applyPreset', { kind: b.dataset.pre, look: $('#plook').checked }).then(function () { closeSheet(); toast('تم تطبيق القالب'); V.design(); });
           };
         });
+      };
+      $('#dth').onclick = function (e) {
+        var b = e.target.closest('[data-th]'); if (!b) return; look.theme = b.dataset.th;
+        $$('#dth [data-th]').forEach(function (x) { x.style.borderColor = x === b ? 'var(--p)' : ''; x.style.boxShadow = x === b ? '0 0 0 2px var(--p)' : ''; });
+        save();
       };
       ['dp', 'da', 'df', 'dsh'].forEach(function (id) { $('#' + id).onchange = function () { look.primary = $('#dp').value; look.accent = $('#da').value; look.font = $('#df').value; look.shape = $('#dsh').value; save(); }; });
 
