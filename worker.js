@@ -6,12 +6,10 @@ const ROOT = 'jisroman.com';
 const RESERVED = new Set(['app', 'img', 'media', 'demo', 'jisr-admin', 'www']);
 
 const STORES = {
-  'alqaisar-print': 'مطبعة القيصر',
 };
 
 // Optional per-store layout (file in app/tpl/<name>.html). Stores not listed use the default layout.
 const TPL = {
-  'alqaisar-print': 'alqaisar',
 };
 
 const SLUG_RE = /^[a-z0-9-]{2,30}$/;
