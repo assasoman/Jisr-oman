@@ -209,7 +209,7 @@
       '<label>رقم الهاتف<input name="phone" required inputmode="tel" autocomplete="tel" dir="ltr" style="text-align:right" value="' + esc(prev.phone) + '"></label>' +
       (needShip ? '' : '<div class="info" style="margin-bottom:4px">' + (L.some(function (x) { return x.p.kind === 'service'; }) ? 'طلبك خدمات، ما يحتاج عنوان توصيل.' : 'طلبك ملفات رقمية، تنزّلها من «طلباتي» بعد تأكيد الطلب.') + '</div>') +
       '<label' + (needShip ? '' : ' style="display:none"') + '>المنطقة<select name="region"' + (needShip ? ' required' : '') + '><option value="">اختر المنطقة</option>' + regs.map(function (r) { return '<option value="' + esc(r.region) + '"' + (prev.region === r.region ? ' selected' : '') + '>' + esc(r.region) + (shippers.length ? '' : ' — توصيل ' + fm(r.fee) + ' ' + esc(cur())) + '</option>'; }).join('') + '</select></label>' +
-      (shippers.length ? '<label>شركة التوصيل<select name="shipper" required></select></label>' : '') +
+      (shippers.length ? '<label>شركة التوصيل<select name="shipper" required></select></label><div class="pays" id="shm" style="display:none"></div>' : '') +
       '<label' + (needShip ? '' : ' style="display:none"') + '>العنوان<input name="address" placeholder="الولاية، الحي، أقرب معلم" value="' + esc(prev.address) + '"></label>' +
       '<label>ملاحظات (اختياري)<textarea name="note"></textarea></label>' +
       '<label>كوبون الخصم<div class="cp"><input name="coupon" dir="ltr" style="text-align:right" placeholder="إن وجد"><button type="button" id="ca">تطبيق</button></div></label><div id="cm" class="msg"></div>' +
@@ -219,15 +219,29 @@
     function fillShippers() {
       if (!shippers.length) return;
       var list = shipOptions(f.region.value);
-      f.shipper.innerHTML = '<option value="">' + (f.region.value ? 'اختر شركة التوصيل' : 'اختر المنطقة أولًا') + '</option>' + list.map(function (x) { return '<option value="' + esc(x.id) + '">' + esc(x.name) + ' — ' + fm(x.fee) + ' ' + esc(cur()) + '</option>'; }).join('');
+      f.shipper.innerHTML = '<option value="">' + (f.region.value ? 'اختر شركة التوصيل' : 'اختر المنطقة أولًا') + '</option>' + list.map(function (x) { return '<option value="' + esc(x.id) + '">' + esc(x.name) + '</option>'; }).join('');
       f.shipper.disabled = !f.region.value;
     }
+    function hasOffice(x) { return x && x.office !== '' && x.office != null; }
+    function curShip() { return shippers.length ? shipOptions(f.region.value).filter(function (x) { return x.id === f.shipper.value; })[0] : null; }
+    function method() { var r = f.querySelector('input[name=method]:checked'); return r ? r.value : ''; }
+    function fillMethod() {
+      var box = $('#shm'); if (!box) return; var sh = curShip();
+      if (!sh) { box.style.display = 'none'; box.innerHTML = ''; return; }
+      var keep = method() || 'home';
+      box.innerHTML = '<label><input type="radio" name="method" value="home"' + (keep === 'home' || !hasOffice(sh) ? ' checked' : '') + '>توصيل للمنزل — ' + fm(sh.fee) + ' ' + esc(cur()) + '</label>' +
+        (hasOffice(sh) ? '<label><input type="radio" name="method" value="office"' + (keep === 'office' ? ' checked' : '') + '>استلام من مكتب ' + esc(sh.name) + ' — ' + fm(sh.office) + ' ' + esc(cur()) + '</label>' : '');
+      box.style.display = '';
+      $$('input[name=method]', box).forEach(function (r) { r.onchange = function () { addrShow(); totals(); }; });
+      addrShow();
+    }
+    function addrShow() { var a = f.address.closest('label'); if (needShip) a.style.display = method() === 'office' ? 'none' : ''; }
     function totals() {
       var known = false, del = 0, d = coupon ? coupon.discount : 0;
       if (!needShip) known = true;
       else if (shippers.length) {
-        var sh = shipOptions(f.region.value).filter(function (x) { return x.id === f.shipper.value; })[0];
-        if (sh) { known = true; del = +sh.fee; }
+        var sh = curShip();
+        if (sh) { known = true; del = method() === 'office' && hasOffice(sh) ? +sh.office : +sh.fee; }
       } else {
         var r = regs.filter(function (x) { return x.region === f.region.value; })[0];
         if (r) { known = true; del = +r.fee; }
@@ -235,8 +249,8 @@
       $('#tot').innerHTML = '<div><span>المنتجات</span><span>' + fm(sub) + '</span></div>' + (d ? '<div style="color:var(--ok)"><span>الخصم (' + esc(coupon.code) + ')</span><span>−' + fm(d) + '</span></div>' : '') + (needShip ? '<div><span>التوصيل</span><span>' + (known ? fm(del) : '—') + '</span></div>' : '') + '<div class="g"><span>الإجمالي</span><span>' + fm(sub - d + del) + ' ' + esc(cur()) + '</span></div>';
     }
     fillShippers(); totals(); if ($('#uvx')) $('#uvx').onclick = function () { pendingUV = null; showCheckout(); };
-    f.region.onchange = function () { fillShippers(); totals(); };
-    if (shippers.length) f.shipper.onchange = totals;
+    f.region.onchange = function () { fillShippers(); fillMethod(); totals(); };
+    if (shippers.length) f.shipper.onchange = function () { fillMethod(); totals(); };
     $('#ca').onclick = function () {
       var code = f.coupon.value.trim(); if (!code) return;
       Jisr.call('coupon', { code: code, subtotal: sub }).then(function (r) {
@@ -248,7 +262,7 @@
       var b = $('#go'); b.disabled = true; b.textContent = 'جارٍ الإرسال…';
       var buyer = { name: f.name.value, phone: f.phone.value, region: f.region.value, address: f.address.value };
       try { localStorage.setItem('jisr:buyer', JSON.stringify(buyer)); } catch (e) { }
-      Jisr.call('order', { name: buyer.name, phone: buyer.phone, region: buyer.region, address: buyer.address, shipper: shippers.length ? f.shipper.value : '', note: f.note.value, coupon: coupon ? coupon.code : '', pay: f.pay ? f.pay.value : 'cod', uv: pendingUV ? { size: pendingUV.size, page: pendingUV.page, files: pendingUV.files } : null, items: cart.map(function (c) { return { id: c.id, qty: c.qty, opts: c.opts, fields: c.fields || [], slot: c.slot || null }; }) })
+      Jisr.call('order', { name: buyer.name, phone: buyer.phone, region: buyer.region, address: buyer.address, shipper: shippers.length ? f.shipper.value : '', method: method() || 'home', note: f.note.value, coupon: coupon ? coupon.code : '', pay: f.pay ? f.pay.value : 'cod', uv: pendingUV ? { size: pendingUV.size, page: pendingUV.page, files: pendingUV.files } : null, items: cart.map(function (c) { return { id: c.id, qty: c.qty, opts: c.opts, fields: c.fields || [], slot: c.slot || null }; }) })
         .then(function (r) { cart = []; saveCart(); coupon = null; pendingUV = null; done(r, buyer); refresh(); })
         .catch(function (e) { b.disabled = false; b.textContent = 'تأكيد الطلب'; toast(e.message); });
     };

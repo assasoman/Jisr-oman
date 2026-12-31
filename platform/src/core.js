@@ -195,6 +195,11 @@ const JisrCore = (function () {
       if (shippers.length) {
         ship = shippers.filter(function (x) { return x.id === a.shipper && (!x.regions || !x.regions.length || x.regions.indexOf(region) >= 0); })[0];
         if (!ship) throw new Error('يرجى اختيار شركة التوصيل المتاحة لمنطقتك');
+        // a company can offer pickup from its office at its own price, besides home delivery
+        var hasOffice = ship.office !== '' && ship.office != null;
+        if (hasOffice && a.method !== 'office' && a.method !== 'home') throw new Error('اختر طريقة الاستلام: من المكتب أو توصيل للمنزل');
+        ship = Object.assign({}, ship, { atOffice: hasOffice && a.method === 'office' });
+        if (hasOffice) ship.label = ship.name + (ship.atOffice ? ' · استلام من المكتب' : ' · توصيل للمنزل');
       }
       var offers = offersToday(s, env);
       var prods = db.all('products'), byId = {};
@@ -243,14 +248,14 @@ const JisrCore = (function () {
       var disc = 0, code = '';
       if (a.coupon) { var c = couponCheck(db, a.coupon, subtotal, env); if (!c.ok) throw new Error(c.msg); disc = c.discount; code = c.code; }
       var pay = a.pay === 'transfer' && bool(s.payTransfer) ? 'تحويل بنكي' : 'الدفع عند الاستلام';
-      var fee = !needShip ? 0 : ship ? num(ship.fee) : num(reg.fee);
+      var fee = !needShip ? 0 : ship ? num(ship.atOffice ? ship.office : ship.fee) : num(reg.fee);
       var orders = orders0, no = nextNo;
       // the print page and the designs are kept with the order; the owner downloads them from the dashboard
       var uvLinks = '';
       if (uv) uvLinks = JSON.stringify(env.saveUV(no, [{ name: 'UV-' + no + '-' + uv.size + '.jpg', mime: 'image/jpeg', data: uv.page }].concat(uv.files)));
       var o = { id: uid('o'), no: no, date: env.now(), name: name, phone: phone, region: needShip ? region : (reg ? region : ''), address: needShip ? address : clean(a.address, 300), items: JSON.stringify(items),
         subtotal: subtotal, discount: disc, delivery: fee, total: r3(subtotal - disc + fee), coupon: code, pay: pay,
-        status: 'جديد', note: clean(a.note, 300), track: '', internal: '', updated: env.now(), shipper: ship ? ship.name : '', uv: uvLinks };
+        status: 'جديد', note: clean(a.note, 300), track: '', internal: '', updated: env.now(), shipper: ship ? (ship.label || ship.name) : '', uv: uvLinks };
       orders.push(o); db.save('orders', orders);
       // stock + sold
       items.forEach(function (it) { var p = byId[it.id]; if (!p) return; p.sold = num(p.sold) + it.qty; if (p.kind !== 'service' && p.stock !== '' && p.stock != null) p.stock = Math.max(0, num(p.stock) - it.qty); });

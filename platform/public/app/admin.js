@@ -435,20 +435,21 @@
       function newId(p) { return p + Date.now().toString(36) + Math.random().toString(36).slice(2, 6); }
       function readShip() {
         sh = $$('.sr', $('#shl')).map(function (row, i) {
-          return { id: (sh[i] && sh[i].id) || newId('s'), name: row.querySelector('[data-sn]').value.trim(), fee: +row.querySelector('[data-sf]').value || 0,
+          return { id: (sh[i] && sh[i].id) || newId('s'), name: row.querySelector('[data-sn]').value.trim(), fee: +row.querySelector('[data-sf]').value || 0, office: row.querySelector('[data-so]').value === '' ? '' : +row.querySelector('[data-so]').value,
             on: row.querySelector('[data-son]').checked, regions: $$('[data-sr]', row).filter(function (c) { return c.checked; }).map(function (c) { return c.value; }) };
         });
       }
       function drawShip() {
         $('#shl').innerHTML = sh.map(function (x, i) {
           return '<div class="sr" style="border:1px solid #ddd;border-radius:12px;padding:10px;margin:8px 0;display:grid;gap:8px">' +
-            '<div style="display:flex;gap:8px;align-items:center"><input data-sn value="' + esc(x.name) + '" placeholder="اسم الشركة" style="flex:1"><input data-sf type="number" step="0.001" min="0" value="' + esc(x.fee) + '" style="width:90px" title="رسوم التوصيل"><label class="sw"><input type="checkbox" data-son' + (x.on !== false ? ' checked' : '') + '><span></span></label><button type="button" class="sbtn alt" data-sdel="' + i + '" style="color:#C0392B">حذف</button></div>' +
+            '<div style="display:flex;gap:8px;align-items:center"><input data-sn value="' + esc(x.name) + '" placeholder="اسم الشركة" style="flex:1"><label class="sw"><input type="checkbox" data-son' + (x.on !== false ? ' checked' : '') + '><span></span></label><button type="button" class="sbtn alt" data-sdel="' + i + '" style="color:#C0392B">حذف</button></div>' +
+            '<div class="two"><label style="font-size:13px">توصيل للمنزل (' + esc(cur()) + ')<input data-sf type="number" step="0.001" min="0" value="' + esc(x.fee) + '"></label><label style="font-size:13px">استلام من المكتب (' + esc(cur()) + ')<input data-so type="number" step="0.001" min="0" value="' + esc(x.office == null ? '' : x.office) + '" placeholder="فاضي = ما فيه"></label></div>' +
             '<div style="font-size:13px;color:var(--mu)">المناطق (ما تختار شي = كل المناطق)</div><div style="display:flex;flex-wrap:wrap;gap:6px">' +
-            del.map(function (d) { return '<label style="font-size:13px;display:flex;gap:4px;align-items:center"><input type="checkbox" data-sr value="' + esc(d.region) + '"' + ((x.regions || []).indexOf(d.region) >= 0 ? ' checked' : '') + '>' + esc(d.region) + '</label>'; }).join('') + '</div></div>';
+            del.map(function (d) { return '<label style="font-size:13px;display:flex;gap:4px;align-items:center;white-space:nowrap"><input type="checkbox" data-sr style="width:16px;height:16px;min-height:0;flex:none;padding:0" value="' + esc(d.region) + '"' + ((x.regions || []).indexOf(d.region) >= 0 ? ' checked' : '') + '>' + esc(d.region) + '</label>'; }).join('') + '</div></div>';
         }).join('') || '<p style="color:var(--mu)">ما فيه شركات بعد</p>';
       }
       $('#shl').onclick = function (e) { var b = e.target.closest('[data-sdel]'); if (!b) return; readShip(); sh.splice(+b.dataset.sdel, 1); drawShip(); };
-      $('#sha').onclick = function () { readShip(); sh.push({ id: newId('s'), name: '', fee: 0, on: true, regions: [] }); drawShip(); };
+      $('#sha').onclick = function () { readShip(); sh.push({ id: newId('s'), name: '', fee: 2, office: 1, on: true, regions: [] }); drawShip(); };
 
       var prodList = (pl.products || []).map(function (p) { return { v: p.id, t: p.name }; });
       var catList = (pl.categories || []).map(function (c) { return { v: c.name, t: c.name }; });
