@@ -89,7 +89,7 @@ table{width:100%;border-collapse:collapse;font-size:13.5px}td,th{padding:6px;bor
     $('#root').innerHTML = '<div class="wrap"><header><h1>متاجر جسر عُمان</h1><div class="acts"><button class="btn" id="nw">+ متجر جديد</button><button class="btn alt" id="lo">خروج</button></div></header>' +
       '<div class="cards"><div class="card stat"><small>كل المتاجر</small><b>' + L.length + '</b></div><div class="card stat"><small>الشغّالة</small><b>' + active + '</b></div>' +
       '<div class="card stat"><small>تنتهي خلال أسبوع</small><b>' + soon + '</b></div><div class="card stat"><small>مدفوعات هالشهر</small><b>' + money(D.monthPaid) + '</b></div></div>' +
-      '<div class="card" style="margin-bottom:16px"><b>باقة جسر: 50 ر.ع سنويًا</b><p style="color:var(--mu);font-size:13.5px">كل الميزات، ومنتجات بلا حد، ورابط على jisroman.com. التجربة المجانية أسبوعين.</p></div>' +
+      '<div class="card" style="margin-bottom:16px"><b>باقة جسر: 50 ر.ع للسنة الأولى، والتجديد 10 ر.ع سنويًا</b><p style="color:var(--mu);font-size:13.5px">كل الميزات، ومنتجات بلا حد، ورابط على jisroman.com.</p></div>' +
       '<h3 style="margin:4px 0 8px">المتاجر</h3>' + (L.length ? L.map(function (s, i) {
         return '<div class="card st"><div class="top"><div><h3>' + esc(s.name) + '</h3><div class="slug">' + esc(s.slug) + '</div></div><div>' + stateOf(s) + '</div></div>' +
           '<div class="meta"><span>ينتهي: ' + (s.expires ? esc(s.expires) : 'بدون تاريخ') + '</span><span>الطلبات: ' + s.orders + '</span><span>المنتجات: ' + s.products + '</span><span>المدفوع: ' + money(s.paid) + '</span>' + (s.owner ? '<span>' + esc(s.owner) + '</span>' : '') + (s.phone ? '<span dir="ltr">' + esc(s.phone) + '</span>' : '') + '</div>' +
@@ -122,7 +122,7 @@ table{width:100%;border-collapse:collapse;font-size:13.5px}td,th{padding:6px;bor
   }
   function renew(s) {
     sheet('تجديد ' + s.name, '<form class="f" id="rf" onsubmit="return false"><p style="color:var(--mu)">ينتهي حاليًا: ' + (s.expires || 'بدون تاريخ') + '. التجديد يبدأ من تاريخ الانتهاء، أو من اليوم إذا كان منتهي.</p>' +
-      '<div class="two"><label>المدة<select name="months"><option value="12">سنة</option><option value="24">سنتين</option></select></label><label>المبلغ (ر.ع)<input name="amount" type="number" step="0.001" min="0" value="50"></label></div>' +
+      '<div class="two"><label>المدة<select name="months"><option value="12">سنة (10 ر.ع)</option><option value="24">سنتين (20 ر.ع)</option></select></label><label>المبلغ (ر.ع)<input name="amount" type="number" step="0.001" min="0" value="10"></label></div>' +
       '<label>ملاحظة<input name="note" placeholder="مثال: تحويل بنكي"></label><button class="btn" id="rs">تجديد وتسجيل الدفعة</button></form>');
     $('#rs').onclick = function () {
       var f = $('#rf'), b = this; busy(b, true);
