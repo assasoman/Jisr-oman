@@ -19,7 +19,7 @@
   ],
   "vars": {
     // الدومين الرئيسي للمنصة، مثل jisroman.com. اتركيه فاضي ما دامت المنصة على workers.dev
-    "ROOT_DOMAIN": ""
+    "ROOT_DOMAIN": "jisroman.com"
   }
   // كلمة مرور لوحة المالكة: Secret باسم MASTER_KEY (Settings > Variables and Secrets)
 }
