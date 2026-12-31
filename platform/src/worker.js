@@ -7,13 +7,13 @@ import Core from './core.js';
 import SCHEMA from '../schema.sql';
 import { PRESETS, presetLayout, presetList } from './presets.js';
 
-// ---------------- plans ----------------
-const PRO = ['coupons', 'offers', 'shippers', 'banners', 'assistant', 'sections'];
+// ---------------- plan ----------------
+// One plan for every store: all features, yearly renewal, on a jisroman.com subdomain.
+const ALL_FEATURES = ['coupons', 'offers', 'shippers', 'banners', 'assistant', 'sections', 'uv', 'booking', 'staff'];
 export const PLANS = {
-  basic: { label: 'أساسي', maxProducts: 30, features: [] },
-  pro: { label: 'احترافي', maxProducts: 0, features: PRO },
-  premium: { label: 'متقدم', maxProducts: 0, features: PRO.concat(['uv', 'booking', 'staff', 'domain']) },
+  jisr: { label: 'جسر', maxProducts: 0, features: ALL_FEATURES },
 };
+const TRIAL_DAYS = 14;
 const FEATURE_NAMES = { coupons: 'الكوبونات', offers: 'العروض', shippers: 'شركات التوصيل', banners: 'البنرات المتحركة', assistant: 'المساعد', sections: 'أقسام إضافية للواجهة (عروض، آراء، معرض، أسئلة)', uv: 'طلبات برفع صور (طباعة)', booking: 'الحجوزات والمواعيد', staff: 'حسابات للموظفين', domain: 'دومين خاص' };
 
 const SLUG_RE = /^[a-z0-9](?:[a-z0-9-]{0,28}[a-z0-9])?$/;
@@ -125,7 +125,7 @@ async function getStore(env, slug) {
   if (!SLUG_RE.test(slug || '')) return null;
   return env.DB.prepare('SELECT * FROM stores WHERE slug = ?').bind(slug).first();
 }
-function planOf(st) { return PLANS[st.plan] || PLANS.basic; }
+function planOf(st) { return PLANS[st.plan] || PLANS.jisr; }
 function isActive(st) { return st.status === 'active' && (!st.expires || st.expires >= today()); }
 function planInfo(st) {
   const p = planOf(st);
@@ -403,12 +403,13 @@ async function ownerApi(env, p) {
     if (!SLUG_RE.test(slug) || RESERVED.has(slug)) throw new UserError('رابط المتجر: حروف إنجليزية صغيرة وأرقام وشرطة فقط');
     if (!name) throw new UserError('اكتبي اسم المتجر');
     if (String(p.pass || '').length < 6) throw new UserError('كلمة مرور المتجر 6 أحرف على الأقل');
-    if (!PLANS[p.plan]) throw new UserError('اختاري الباقة');
     if (await getStore(env, slug)) throw new UserError('هذا الرابط مستخدم، اختاري غيره');
-    const months = Math.max(0, Math.min(36, parseInt(p.months, 10) || 0));
-    const expires = months ? addMonths('', months) : cleanStr(p.expires, 10);
+    // a free trial runs for two weeks; otherwise the store is paid by the year
+    const trial = p.months === 'trial';
+    const months = trial ? 0 : Math.max(0, Math.min(36, parseInt(p.months, 10) || 0));
+    const expires = trial ? today(TRIAL_DAYS) : months ? addMonths('', months) : cleanStr(p.expires, 10);
     await env.DB.prepare('INSERT INTO stores (slug, name, plan, status, expires, pass, owner, phone, note, created) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)')
-      .bind(slug, name, p.plan, 'active', expires, await hashPass(String(p.pass)), cleanStr(p.owner, 60), cleanStr(p.phone, 20), cleanStr(p.note, 300), nowStr()).run();
+      .bind(slug, name, 'jisr', 'active', expires, await hashPass(String(p.pass)), cleanStr(p.owner, 60), cleanStr(p.phone, 20), cleanStr(p.note, 300), nowStr()).run();
     if (Number(p.amount) > 0) await env.DB.prepare('INSERT INTO payments (id, store, amount, months, date, note) VALUES (?, ?, ?, ?, ?, ?)').bind(rid(12), slug, Number(p.amount), months, today(), 'اشتراك أول').run();
     await applyPreset(env, slug, PRESETS[p.kind] ? p.kind : 'shop', { name });
     return { slug };
@@ -417,7 +418,7 @@ async function ownerApi(env, p) {
   if (!st) throw new UserError('المتجر غير موجود');
   if (a === 'ownerUpdate') {
     const f = p.store || {};
-    const plan = PLANS[f.plan] ? f.plan : st.plan;
+    const plan = 'jisr';
     const status = f.status === 'suspended' ? 'suspended' : 'active';
     const expires = /^\d{4}-\d{2}-\d{2}$/.test(f.expires || '') || f.expires === '' ? f.expires : st.expires;
     const domain = cleanStr(f.domain, 100).toLowerCase().replace(/^https?:\/\//, '').replace(/\/.*$/, '');
@@ -427,7 +428,7 @@ async function ownerApi(env, p) {
     return true;
   }
   if (a === 'ownerRenew') {
-    const months = Math.max(1, Math.min(36, parseInt(p.months, 10) || 1));
+    const months = Math.max(1, Math.min(36, parseInt(p.months, 10) || 12));
     const expires = addMonths(st.expires, months);
     await env.DB.prepare("UPDATE stores SET expires = ?, status = 'active' WHERE slug = ?").bind(expires, st.slug).run();
     await env.DB.prepare('INSERT INTO payments (id, store, amount, months, date, note) VALUES (?, ?, ?, ?, ?, ?)').bind(rid(12), st.slug, Number(p.amount) || 0, months, today(), cleanStr(p.note, 200) || 'تجديد').run();
@@ -507,7 +508,7 @@ export default {
       }
     } else if (root && host !== root && !host.endsWith('.workers.dev') && host !== 'localhost' && host !== '127.0.0.1') {
       st = await env.DB.prepare('SELECT * FROM stores WHERE domain = ?').bind(host.replace(/^www\./, '')).first();
-      if (st && !planOf(st).features.includes('domain')) st = null;
+      st = null; // stores live only on jisroman.com subdomains
     }
     if (st) {
       if (path === '/admin' || path === '/admin/') return storePage(env, request, st, true, '/');

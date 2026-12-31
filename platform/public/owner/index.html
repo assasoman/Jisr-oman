@@ -89,10 +89,9 @@ table{width:100%;border-collapse:collapse;font-size:13.5px}td,th{padding:6px;bor
     $('#root').innerHTML = '<div class="wrap"><header><h1>متاجر جسر عُمان</h1><div class="acts"><button class="btn" id="nw">+ متجر جديد</button><button class="btn alt" id="lo">خروج</button></div></header>' +
       '<div class="cards"><div class="card stat"><small>كل المتاجر</small><b>' + L.length + '</b></div><div class="card stat"><small>الشغّالة</small><b>' + active + '</b></div>' +
       '<div class="card stat"><small>تنتهي خلال أسبوع</small><b>' + soon + '</b></div><div class="card stat"><small>مدفوعات هالشهر</small><b>' + money(D.monthPaid) + '</b></div></div>' +
-      '<h3 style="margin:4px 0 8px">الباقات</h3><div class="plans">' + Object.keys(D.plans).map(function (k) { var p = D.plans[k];
-        return '<div class="card"><h4>' + esc(p.label) + '</h4><ul><li>' + (p.maxProducts ? 'حتى ' + p.maxProducts + ' منتج' : 'منتجات بلا حد') + '</li>' + p.features.map(function (f) { return '<li>' + esc(f) + '</li>'; }).join('') + '</ul></div>'; }).join('') + '</div>' +
+      '<div class="card" style="margin-bottom:16px"><b>باقة جسر: 50 ر.ع سنويًا</b><p style="color:var(--mu);font-size:13.5px">كل الميزات، ومنتجات بلا حد، ورابط على jisroman.com. التجربة المجانية أسبوعين.</p></div>' +
       '<h3 style="margin:4px 0 8px">المتاجر</h3>' + (L.length ? L.map(function (s, i) {
-        return '<div class="card st"><div class="top"><div><h3>' + esc(s.name) + '</h3><div class="slug">' + esc(s.slug) + '</div></div><div>' + stateOf(s) + ' <span class="pill pl">' + esc(s.info.label) + '</span></div></div>' +
+        return '<div class="card st"><div class="top"><div><h3>' + esc(s.name) + '</h3><div class="slug">' + esc(s.slug) + '</div></div><div>' + stateOf(s) + '</div></div>' +
           '<div class="meta"><span>ينتهي: ' + (s.expires ? esc(s.expires) : 'بدون تاريخ') + '</span><span>الطلبات: ' + s.orders + '</span><span>المنتجات: ' + s.products + '</span><span>المدفوع: ' + money(s.paid) + '</span>' + (s.owner ? '<span>' + esc(s.owner) + '</span>' : '') + (s.phone ? '<span dir="ltr">' + esc(s.phone) + '</span>' : '') + '</div>' +
           '<div class="acts"><a class="btn sm alt" href="' + esc(storeUrl(s)) + '" target="_blank" rel="noopener">المتجر</a><a class="btn sm alt" href="' + esc(storeUrl(s)) + 'admin" target="_blank" rel="noopener">لوحته</a>' +
           '<button class="btn sm" data-renew="' + i + '">تجديد</button><button class="btn sm alt" data-edit="' + i + '">تعديل</button><button class="btn sm alt" data-pass="' + i + '">كلمة المرور</button><button class="btn sm alt" data-pay="' + i + '">المدفوعات</button></div></div>';
@@ -111,19 +110,19 @@ table{width:100%;border-collapse:collapse;font-size:13.5px}td,th{padding:6px;bor
       '<label>اسم المتجر<input name="name" required></label>' +
       '<label>رابط المتجر (إنجليزي)<input name="slug" required dir="ltr" placeholder="mystore" pattern="[a-z0-9-]{2,30}"></label>' +
       '<label>نوع المشروع<select name="kind">' + (D.presets || []).map(function (p) { return '<option value="' + esc(p.key) + '">' + esc(p.label) + ' — ' + esc(p.hint) + '</option>'; }).join('') + '</select></label>' +
-      '<div class="two"><label>الباقة<select name="plan">' + planOpts('basic') + '</select></label><label>المدة<select name="months"><option value="1">شهر</option><option value="3">3 شهور</option><option value="6">6 شهور</option><option value="12">سنة</option><option value="0">بدون تاريخ انتهاء</option></select></label></div>' +
-      '<div class="two"><label>المبلغ المدفوع (ر.ع)<input name="amount" type="number" step="0.001" min="0" value="0"></label><label>كلمة مرور المتجر<input name="pass" required minlength="6" dir="ltr"></label></div>' +
+      '<label>المدة<select name="months"><option value="12">سنة (50 ر.ع)</option><option value="trial">تجربة مجانية أسبوعين</option><option value="24">سنتين</option></select></label>' +
+      '<div class="two"><label>المبلغ المدفوع (ر.ع)<input name="amount" type="number" step="0.001" min="0" value="50"></label><label>كلمة مرور المتجر<input name="pass" required minlength="6" dir="ltr"></label></div>' +
       '<div class="two"><label>اسم صاحب المتجر<input name="owner"></label><label>رقم الهاتف<input name="phone" dir="ltr"></label></div>' +
       '<label>ملاحظة<textarea name="note" rows="2"></textarea></label><button class="btn" id="cs">إنشاء المتجر</button></form>');
     $('#cs').onclick = function () {
       var f = $('#cf'); if (!f.reportValidity()) return; var b = this; busy(b, true);
-      var p = {}; ['name', 'slug', 'kind', 'plan', 'months', 'amount', 'pass', 'owner', 'phone', 'note'].forEach(function (k) { p[k] = f[k].value.trim(); });
+      var p = {}; ['name', 'slug', 'kind', 'months', 'amount', 'pass', 'owner', 'phone', 'note'].forEach(function (k) { p[k] = f[k].value.trim(); });
       call('ownerCreate', p).then(function () { close(); toast('تم إنشاء المتجر'); load(); }).catch(function (e) { busy(b, false); toast(e.message); });
     };
   }
   function renew(s) {
     sheet('تجديد ' + s.name, '<form class="f" id="rf" onsubmit="return false"><p style="color:var(--mu)">ينتهي حاليًا: ' + (s.expires || 'بدون تاريخ') + '. التجديد يبدأ من تاريخ الانتهاء، أو من اليوم إذا كان منتهي.</p>' +
-      '<div class="two"><label>المدة<select name="months"><option value="1">شهر</option><option value="3">3 شهور</option><option value="6">6 شهور</option><option value="12">سنة</option></select></label><label>المبلغ (ر.ع)<input name="amount" type="number" step="0.001" min="0" value="0"></label></div>' +
+      '<div class="two"><label>المدة<select name="months"><option value="12">سنة</option><option value="24">سنتين</option></select></label><label>المبلغ (ر.ع)<input name="amount" type="number" step="0.001" min="0" value="50"></label></div>' +
       '<label>ملاحظة<input name="note" placeholder="مثال: تحويل بنكي"></label><button class="btn" id="rs">تجديد وتسجيل الدفعة</button></form>');
     $('#rs').onclick = function () {
       var f = $('#rf'), b = this; busy(b, true);
@@ -132,14 +131,13 @@ table{width:100%;border-collapse:collapse;font-size:13.5px}td,th{padding:6px;bor
   }
   function edit(s) {
     sheet('تعديل ' + s.name, '<form class="f" id="ef" onsubmit="return false"><label>اسم المتجر<input name="name" value="' + esc(s.name) + '"></label>' +
-      '<div class="two"><label>الباقة<select name="plan">' + planOpts(s.plan) + '</select></label><label>الحالة<select name="status"><option value="active"' + (s.status === 'active' ? ' selected' : '') + '>شغّال</option><option value="suspended"' + (s.status === 'suspended' ? ' selected' : '') + '>موقوف</option></select></label></div>' +
+      '<div class="two"><label>الحالة<select name="status"><option value="active"' + (s.status === 'active' ? ' selected' : '') + '>شغّال</option><option value="suspended"' + (s.status === 'suspended' ? ' selected' : '') + '>موقوف</option></select></label></div>' +
       '<label>تاريخ الانتهاء<input name="expires" type="date" value="' + esc(s.expires) + '"></label>' +
       '<div class="two"><label>اسم صاحب المتجر<input name="owner" value="' + esc(s.owner) + '"></label><label>رقم الهاتف<input name="phone" dir="ltr" value="' + esc(s.phone) + '"></label></div>' +
-      '<label>دومين خاص (للباقة المتقدمة)<input name="domain" dir="ltr" placeholder="mystore.com" value="' + esc(s.domain) + '"></label>' +
       '<label>ملاحظة<textarea name="note" rows="2">' + esc(s.note) + '</textarea></label><button class="btn" id="es">حفظ</button></form>');
     $('#es').onclick = function () {
       var f = $('#ef'), b = this, st = {}; busy(b, true);
-      ['name', 'plan', 'status', 'expires', 'owner', 'phone', 'domain', 'note'].forEach(function (k) { st[k] = f[k].value.trim(); });
+      ['name', 'status', 'expires', 'owner', 'phone', 'note'].forEach(function (k) { st[k] = f[k].value.trim(); });
       call('ownerUpdate', { slug: s.slug, store: st }).then(function () { close(); toast('تم الحفظ'); load(); }).catch(function (e) { busy(b, false); toast(e.message); });
     };
   }

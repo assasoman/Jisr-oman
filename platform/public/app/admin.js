@@ -82,7 +82,7 @@
     var bar = $('#planbar'); if (!bar) { bar = document.createElement('div'); bar.id = 'planbar'; $('.main').insertBefore(bar, $('.main').firstChild); }
     var warn = !P.active || (P.daysLeft != null && P.daysLeft <= 7);
     var txt = !P.active ? (P.status === 'suspended' ? 'المتجر متوقف. تواصل مع جسر عُمان.' : 'انتهى الاشتراك والمتجر مقفل للزبائن. تواصل مع جسر عُمان للتجديد.')
-      : 'باقتك: <b>' + esc(P.label) + '</b>' + (P.expires ? ' · ينتهي ' + esc(P.expires) + (P.daysLeft != null ? ' (باقي ' + P.daysLeft + ' يوم)' : '') : '') + (P.maxProducts ? ' · حتى ' + P.maxProducts + ' منتج' : '');
+      : (P.expires ? 'اشتراكك ينتهي ' + esc(P.expires) + (P.daysLeft != null ? ' (باقي ' + P.daysLeft + ' يوم)' : '') : 'اشتراكك فعّال');
     bar.style.cssText = 'margin:0 0 12px;padding:10px 14px;border-radius:14px;font-size:13.5px;' + (warn ? 'background:#FDECEC;color:#9B1C2C' : 'background:#EEF5F4;color:#225F5B');
     bar.innerHTML = txt;
     $$('[data-v="coupons"]').forEach(function (b) { b.style.display = hasF('coupons') ? '' : 'none'; });
