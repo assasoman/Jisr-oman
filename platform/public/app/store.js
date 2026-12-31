@@ -68,8 +68,9 @@
   }
   function card(p) {
     var out = p.kind === 'item' && p.stock === 0, sale = p.sale != null && p.sale > 0 && p.sale < p.price;
-    return '<button class="pc" data-p="' + esc(p.id) + '"><div class="im"><img loading="lazy" src="' + esc(img(p)) + '" alt="">' + (out ? '<span class="tag out">نفدت الكمية</span>' : sale ? '<span class="tag">خصم</span>' : '') + '</div><div class="tx"><span class="nm">' + esc(p.name) + '</span>' + (p.kind === 'service' && p.duration ? '<small class="kt">⏱ ' + p.duration + ' د</small>' : p.kind === 'digital' ? '<small class="kt">⬇ ملف رقمي</small>' : '') + price(p) + '</div></button>';
+    return '<button class="pc" data-p="' + esc(p.id) + '"><div class="im"><img loading="lazy" src="' + esc(img(p)) + '" alt="">' + (out ? '<span class="tag out">نفدت الكمية</span>' : sale ? '<span class="tag">خصم</span>' : '') + '</div><div class="tx">' + (cn(p.cat) ? '<small class="ct">' + esc(cn(p.cat)) + '</small>' : '') + '<span class="nm">' + esc(p.name) + '</span>' + (p.kind === 'service' && p.duration ? '<small class="kt">⏱ ' + p.duration + ' د</small>' : p.kind === 'digital' ? '<small class="kt">⬇ ملف رقمي</small>' : '') + price(p) + (out ? '' : '<span class="add">' + (p.kind === 'service' ? 'احجز الآن' : 'أضف إلى السلة') + '</span>') + '</div></button>';
   }
+  function cn(id) { var c = id && D.categories.filter(function (x) { return x.id === id; })[0]; return c ? c.name : ''; }
   function drawPage() {
     var c = { D: D, s: D.settings, features: D.features || [], card: card };
     JisrSections.applyLook(D.settings);

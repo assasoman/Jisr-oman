@@ -214,8 +214,8 @@
   }
 
   // look and feel
-  var THEMES = { marsa: ['مرسى', 'نظيف وبسيط، يناسب أغلب المتاجر'], anaqa: ['أناقة', 'هادي وراقي، للخدمات والبوتيكات'], souq: ['سوق', 'جريء وملوّن، للمطاعم والطلبات'] };
-  var THEME_FONTS = { marsa: 'family=Rubik:wght@400;500;700', anaqa: 'family=Noto+Naskh+Arabic:wght@500;600;700&family=Noto+Sans+Arabic:wght@400;500;700', souq: 'family=Cairo:wght@500;600;700;800' };
+  var THEMES = { marsa: ['مرسى', 'نظيف وبسيط، يناسب أغلب المتاجر'], anaqa: ['أناقة', 'هادي وراقي، للخدمات والبوتيكات'], souq: ['سوق', 'جريء وملوّن، للمطاعم والطلبات'], fakhama: ['فخامة', 'غامق وذهبي بنقشة، للعطور والبخور والهدايا'], dukhoon: ['دخون', 'دافي وراقي، للعطور والعبايات'], marah: ['مرح', 'ملوّن وحيوي بفقاعات، للتوزيعات والمناسبات'] };
+  var THEME_FONTS = { marsa: 'family=Rubik:wght@400;500;700', anaqa: 'family=Noto+Naskh+Arabic:wght@500;600;700&family=Noto+Sans+Arabic:wght@400;500;700', souq: 'family=Cairo:wght@500;600;700;800', fakhama: 'family=El+Messiri:wght@500;600;700&family=Tajawal:wght@400;500;700', dukhoon: 'family=Lalezar&family=Alexandria:wght@400;500;600;700', marah: 'family=Readex+Pro:wght@500;600;700&family=IBM+Plex+Sans+Arabic:wght@400;500;600' };
   var FONTS = { auto: ['', 'خط الثيم'], plex: ['IBM Plex Sans Arabic', 'بلكس'], tajawal: ['Tajawal', 'تجوّل'], cairo: ['Cairo', 'القاهرة'], almarai: ['Almarai', 'المراعي'], readex: ['Readex Pro', 'ريدكس'], noto: ['Noto Kufi Arabic', 'نوتو كوفي'] };
   var SHAPES = { round: ['22px', 'دائري'], soft: ['12px', 'ناعم'], sharp: ['4px', 'حاد'] };
   function addFont(id, q) {

@@ -186,3 +186,199 @@ body.th-souq .s-contact { background: var(--a); border: 3px solid var(--ink); bo
 body.th-souq .ft { border-top: 3px solid var(--ink) }
 
 @media (prefers-reduced-motion: reduce) { body.th-souq .pc:hover { transform: none } }
+
+/* =====================================================================
+   فخامة — fakhama : dark header with an octagon-framed name, cream
+   lace pattern, centred headings with a rule-and-ring ornament
+   ===================================================================== */
+body.th-fakhama { --bg: #F3EEE4; --card: #FFFFFF; --ink: #1C2A2E; --mu: #6E6658; --line: #DCD1BE; font-family: "Tajawal", "IBM Plex Sans Arabic", system-ui, sans-serif;
+  background-color: #F3EEE4;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='120' viewBox='0 0 120 120'%3E%3Cg fill='none' stroke='%23B9AC94' stroke-width='1' opacity='.45'%3E%3Ccircle cx='60' cy='60' r='22'/%3E%3Ccircle cx='60' cy='60' r='12'/%3E%3Cpath d='M60 38c8 8 8 36 0 44M60 38c-8 8-8 36 0 44M38 60c8-8 36-8 44 0M38 60c8 8 36 8 44 0'/%3E%3Cpath d='M0 0c14 6 20 14 20 26M120 0c-14 6-20 14-20 26M0 120c14-6 20-14 20-26M120 120c-14-6-20-14-20-26'/%3E%3Ccircle cx='0' cy='0' r='8'/%3E%3Ccircle cx='120' cy='0' r='8'/%3E%3Ccircle cx='0' cy='120' r='8'/%3E%3Ccircle cx='120' cy='120' r='8'/%3E%3C/g%3E%3C/svg%3E") }
+body.th-fakhama h1, body.th-fakhama h2, body.th-fakhama h3, body.th-fakhama .brand b, body.th-fakhama .pd h3, body.th-fakhama .sh-h b { font-family: "El Messiri", "Tajawal", serif; font-weight: 700 }
+body.th-fakhama b, body.th-fakhama .btn, body.th-fakhama .price, body.th-fakhama .chip, body.th-fakhama .pc .nm, body.th-fakhama .tabs a, body.th-fakhama .subnav a { font-family: "Tajawal", "IBM Plex Sans Arabic", system-ui, sans-serif }
+body.th-fakhama .hd { background: var(--p); border-bottom: 0; backdrop-filter: none }
+body.th-fakhama .hd .wrap { justify-content: space-between }
+body.th-fakhama .ib { order: 1; border: 0; background: none; width: 42px; height: 42px }
+body.th-fakhama .hd .ib[data-act=cart] { order: 3; background: none }
+body.th-fakhama .ib svg, body.th-fakhama .hd .ib[data-act=cart] svg { stroke: #fff }
+body.th-fakhama .ib i { background: var(--a); color: var(--p) }
+body.th-fakhama .brand { order: 2; flex: 0 1 auto; justify-content: center }
+body.th-fakhama .brand .ph { display: none }
+body.th-fakhama .brand img { width: 46px; height: 46px; background: none; border: 0 }
+body.th-fakhama .brand b { position: relative; isolation: isolate; display: flex; align-items: center; justify-content: center; min-width: 96px; height: 62px; padding: 0 20px; color: var(--a); font-size: 18px; font-weight: 600; letter-spacing: .02em;
+  clip-path: polygon(18px 0, calc(100% - 18px) 0, 100% 18px, 100% calc(100% - 18px), calc(100% - 18px) 100%, 18px 100%, 0 calc(100% - 18px), 0 18px); background: var(--a) }
+body.th-fakhama .brand b:before { content: ""; position: absolute; inset: 1.5px; z-index: -1; background: var(--p);
+  clip-path: polygon(17.4px 0, calc(100% - 17.4px) 0, 100% 17.4px, 100% calc(100% - 17.4px), calc(100% - 17.4px) 100%, 17.4px 100%, 0 calc(100% - 17.4px), 0 17.4px) }
+body.th-fakhama .sbar { order: 4 }
+body.th-fakhama .sbar input { border: 0; border-radius: 4px; background: #ffffff14; color: #fff; height: 44px }
+body.th-fakhama .sbar input::placeholder { color: #ffffffa6 }
+body.th-fakhama .sbar svg { stroke: var(--a) }
+body.th-fakhama .subnav { background: var(--p); border-bottom: 1px solid color-mix(in srgb, var(--a) 40%, transparent); justify-content: center; gap: 22px }
+body.th-fakhama .subnav a { background: none; border: 0; color: #ffffffb8; font-weight: 500; padding: 4px 0 10px; border-radius: 0 }
+body.th-fakhama .subnav a:first-child { color: var(--a) }
+body.th-fakhama .banner { background: radial-gradient(120% 90% at 20% 10%, color-mix(in srgb, var(--p) 70%, #fff 8%), var(--p) 55%, color-mix(in srgb, var(--p) 80%, #000)); color: #fff; margin: 0 -16px 10px; border-radius: 0; padding: 48px 26px; min-height: 260px; align-items: center; text-align: center }
+body.th-fakhama .banner h1 { font-size: clamp(32px, 8.5vw, 50px); line-height: 1.3; font-weight: 600; max-width: 12em }
+body.th-fakhama .banner h1:after { content: ""; display: block; width: 150px; height: 10px; margin: 14px auto 0; background: radial-gradient(circle, var(--a) 3px, transparent 3.5px) center/10px 10px no-repeat, linear-gradient(var(--a), var(--a)) center/100% 1px no-repeat }
+body.th-fakhama .banner p { color: #ffffffcc; margin: 12px auto 0 }
+body.th-fakhama .bn-act { justify-content: center }
+body.th-fakhama .banner .bn-b1 { background: linear-gradient(180deg, color-mix(in srgb, var(--a) 80%, #fff), var(--a)); color: var(--p); border-radius: 4px; font-weight: 700 }
+body.th-fakhama .banner .bn-b2 { border: 1px solid var(--a); color: var(--a); border-radius: 4px }
+body.th-fakhama .banner.img:before { background: linear-gradient(0deg, #000a, #0003) }
+body.th-fakhama .banner.hero-split { text-align: right; align-items: stretch }
+body.th-fakhama .banner.hero-img { margin: 0 -16px 10px; border-radius: 0 }
+body.th-fakhama .sec-t { flex-direction: column; align-items: center; text-align: center; margin: 34px 0 18px }
+body.th-fakhama .sec-t h2 { color: var(--p); font-size: 30px }
+body.th-fakhama .sec-t h2:after { content: ""; display: block; width: 200px; height: 18px; margin: 10px auto 0;
+  background: radial-gradient(circle, transparent 5.5px, var(--p) 6px 7.5px, transparent 8px) center/18px 18px no-repeat, linear-gradient(var(--p), var(--p)) left center/44% 2px no-repeat, linear-gradient(var(--p), var(--p)) right center/44% 2px no-repeat }
+body.th-fakhama .chips { justify-content: center }
+body.th-fakhama .chip { border: 1px solid var(--line); background: #fff; border-radius: 999px; color: var(--ink); font-weight: 500 }
+body.th-fakhama .chip.on { background: var(--p); border-color: var(--p); color: #fff }
+body.th-fakhama .grid { gap: 16px 12px }
+body.th-fakhama .pc { border: 1px solid var(--line); border-radius: 8px; background: #fff; box-shadow: 0 10px 24px -20px #0006; text-align: center }
+body.th-fakhama .pc .im { aspect-ratio: 1; background: color-mix(in srgb, var(--p) 10%, #fff) }
+body.th-fakhama .pc .tx { align-items: center; gap: 4px; padding: 14px 12px 0 }
+body.th-fakhama .pc .ct { display: block; color: var(--mu); font-size: 13px; order: 2 }
+body.th-fakhama .pc .nm { order: 1; color: var(--p); font-weight: 700; font-size: 16px }
+body.th-fakhama .pc .price { order: 3; justify-content: center; color: #B4232A; font-size: 19px; font-weight: 700; margin: 4px 0 0 }
+body.th-fakhama .pc .price s { color: var(--mu) }
+body.th-fakhama .pc .kt { order: 3 }
+body.th-fakhama .pc .add { order: 4; display: block; align-self: stretch; margin: 12px -12px 0; padding: 11px; background: var(--p); color: #fff; font-weight: 700; font-size: 14px }
+body.th-fakhama .tag { background: var(--p); color: #fff; border-radius: 3px; top: 12px; right: 12px; padding: 5px 12px; font-family: "Tajawal", sans-serif }
+body.th-fakhama .btn { border-radius: 4px; box-shadow: none; background: var(--p) }
+body.th-fakhama .btn.alt { background: #fff; color: var(--p); border: 1px solid var(--p) }
+body.th-fakhama .tabs { background: var(--p); border-top: 1px solid color-mix(in srgb, var(--a) 40%, transparent) }
+body.th-fakhama .tabs a, body.th-fakhama .tabs button { color: #ffffffa6 }
+body.th-fakhama .tabs svg { stroke: currentColor }
+body.th-fakhama .tabs a:first-child { color: var(--a) }
+body.th-fakhama .sheet { border-radius: 10px }
+body.th-fakhama .s-cats.cards i { border-radius: 8px; border: 1px solid var(--line) }
+body.th-fakhama .s-offer { background: var(--p); border-radius: 8px; text-align: center; justify-items: center }
+body.th-fakhama .s-offer .bn-b1 { background: var(--a); color: var(--p); border-radius: 4px }
+body.th-fakhama .s-about, body.th-fakhama .s-rev figure, body.th-fakhama .s-faq details { background: #fff; border: 1px solid var(--line); border-radius: 8px; box-shadow: none }
+body.th-fakhama .s-about { text-align: center }
+body.th-fakhama .s-about h2, body.th-fakhama .s-contact h2 { color: var(--p) }
+body.th-fakhama .s-contact { background: #fff; border: 1px solid var(--line); border-radius: 8px; text-align: center; justify-items: center }
+body.th-fakhama .ft { background: var(--p); color: #ffffffb8; border-top: 0 }
+
+/* =====================================================================
+   دخون — dukhoon : warm beige, heavy display headings, dark smoky
+   hero with gold type, very round cards with a pill button
+   ===================================================================== */
+body.th-dukhoon { --bg: #F8F2EA; --card: #FFFCF7; --ink: #17203D; --mu: #7A6A58; --line: #E7D7C1; font-family: "Alexandria", "IBM Plex Sans Arabic", system-ui, sans-serif }
+body.th-dukhoon h1, body.th-dukhoon h2, body.th-dukhoon .pd h3, body.th-dukhoon .sh-h b { font-family: "Lalezar", "Alexandria", sans-serif; font-weight: 400; letter-spacing: 0 }
+body.th-dukhoon b, body.th-dukhoon .btn, body.th-dukhoon .price, body.th-dukhoon .chip, body.th-dukhoon .pc .nm, body.th-dukhoon .tabs a, body.th-dukhoon .subnav a, body.th-dukhoon .brand b { font-family: "Alexandria", "IBM Plex Sans Arabic", system-ui, sans-serif }
+body.th-dukhoon .tick { background: var(--ink); color: color-mix(in srgb, var(--a) 70%, #fff) }
+body.th-dukhoon .hd { background: var(--bg); border-bottom: 1px solid var(--line); backdrop-filter: none }
+body.th-dukhoon .brand .ph { background: none; color: var(--ink); border: 1.5px solid var(--ink); border-radius: 50% }
+body.th-dukhoon .brand img { background: none; border: 0 }
+body.th-dukhoon .brand b { color: var(--ink); font-size: 20px; font-weight: 700; letter-spacing: .06em }
+body.th-dukhoon .ib { border: 0; background: none }
+body.th-dukhoon .ib svg { stroke: var(--ink) }
+body.th-dukhoon .ib i { background: var(--a); color: #fff }
+body.th-dukhoon .sbar input { background: var(--card); border: 1px solid var(--line); height: 46px }
+body.th-dukhoon .sbar svg { stroke: var(--ink) }
+body.th-dukhoon .subnav a { background: none; border: 1px solid var(--line); color: var(--ink); font-weight: 500 }
+body.th-dukhoon .subnav a:first-child { background: var(--ink); color: #fff; border-color: var(--ink) }
+body.th-dukhoon .banner { background: radial-gradient(90% 70% at 70% 20%, color-mix(in srgb, var(--p) 55%, #000) 0%, #0D1022 70%); color: #fff; margin: 0 -16px 0; border-radius: 0; padding: 70px 22px 60px; min-height: 380px; justify-content: flex-end }
+body.th-dukhoon .banner h1 { font-size: clamp(40px, 12vw, 64px); line-height: 1.2; color: color-mix(in srgb, var(--a) 85%, #fff) }
+body.th-dukhoon .banner p { color: #ffffffcc; font-size: 16.5px; line-height: 1.9; margin-top: 12px }
+body.th-dukhoon .bn-act { gap: 12px; margin-top: 22px }
+body.th-dukhoon .bn-act a { flex: 1 1 0; justify-content: center; height: 54px; border-radius: 999px; font-size: 16px }
+body.th-dukhoon .banner .bn-b1 { background: linear-gradient(90deg, color-mix(in srgb, var(--a) 75%, #fff), var(--a)); color: var(--ink); font-weight: 700 }
+body.th-dukhoon .banner .bn-b2 { border: 1.5px solid color-mix(in srgb, var(--a) 70%, transparent); color: #fff }
+body.th-dukhoon .banner.img:before { background: linear-gradient(0deg, #0D1022f2 15%, #0D102266) }
+body.th-dukhoon .banner.hero-split { background: var(--card); color: var(--ink); margin: 14px 0; border-radius: var(--r); min-height: 0; padding: 26px 22px }
+body.th-dukhoon .banner.hero-split h1 { color: var(--ink) }
+body.th-dukhoon .banner.hero-img { margin: 0 -16px; border-radius: 0 }
+body.th-dukhoon .sec-t { border-bottom: 1px solid var(--line); padding-bottom: 12px; margin: 34px 0 18px }
+body.th-dukhoon .sec-t h2 { color: var(--ink); font-size: 32px; line-height: 1.3 }
+body.th-dukhoon .chip { background: none; border: 1px solid var(--line); color: var(--ink); border-radius: 999px; font-weight: 500 }
+body.th-dukhoon .chip.on { background: var(--ink); color: #fff; border-color: var(--ink) }
+body.th-dukhoon .grid { gap: 18px 14px }
+body.th-dukhoon .pc { background: var(--card); border: 1.5px solid var(--line); border-radius: 26px; box-shadow: 0 16px 30px -26px #3a2a1a66 }
+body.th-dukhoon .pc:hover { transform: translateY(-2px) }
+body.th-dukhoon .pc .im { aspect-ratio: 1; background: color-mix(in srgb, var(--a) 18%, #F3E6D6) }
+body.th-dukhoon .pc .tx { padding: 14px 14px 14px; gap: 4px }
+body.th-dukhoon .pc .ct { display: block; color: color-mix(in srgb, var(--a) 55%, #5A3A1F); font-size: 13px; font-weight: 600 }
+body.th-dukhoon .pc .nm { color: var(--ink); font-weight: 700; font-size: 15.5px }
+body.th-dukhoon .pc .price { color: color-mix(in srgb, var(--a) 45%, #5A3A1F); font-size: 20px; font-weight: 700; margin: 8px 0 0 }
+body.th-dukhoon .pc .add { display: flex; align-items: center; justify-content: center; margin-top: 10px; height: 46px; border-radius: 999px; background: var(--ink); color: #fff; font-weight: 700; font-size: 14.5px }
+body.th-dukhoon .tag { background: var(--card); color: var(--ink); border-radius: 999px; top: 12px; right: 12px; padding: 5px 12px; box-shadow: 0 4px 12px -6px #0005 }
+body.th-dukhoon .btn { border-radius: 999px; box-shadow: none; background: var(--ink) }
+body.th-dukhoon .btn.alt { background: none; color: var(--ink); border: 1.5px solid var(--ink) }
+body.th-dukhoon .tabs { background: var(--bg) }
+body.th-dukhoon .tabs a:first-child { color: var(--ink) }
+body.th-dukhoon .sheet { border-radius: 26px 26px 0 0; background: var(--bg) }
+body.th-dukhoon .s-cats.cards i { border-radius: 22px }
+body.th-dukhoon .s-offer { background: #0D1022; border-radius: 26px }
+body.th-dukhoon .s-offer h2 { color: color-mix(in srgb, var(--a) 85%, #fff) }
+body.th-dukhoon .s-offer .bn-b1 { background: var(--a); color: var(--ink); border-radius: 999px }
+body.th-dukhoon .s-about, body.th-dukhoon .s-rev figure, body.th-dukhoon .s-faq details { background: var(--card); border: 1.5px solid var(--line); border-radius: 22px; box-shadow: none }
+body.th-dukhoon .s-about h2, body.th-dukhoon .s-contact h2 { color: var(--ink) }
+body.th-dukhoon .s-contact { background: var(--card); border: 1.5px solid var(--line); border-radius: 26px }
+body.th-dukhoon .ft { border-top: 1px solid var(--line) }
+
+/* =====================================================================
+   مرح — marah : bright and playful, coloured bubbles floating behind,
+   gradient hero, soft rounded cards with a yellow pill button
+   ===================================================================== */
+body.th-marah { --bg: #FFFBF5; --card: #FFFFFF; --ink: #1F2350; --mu: #6B6585; --line: #F1E6EE; font-family: "IBM Plex Sans Arabic", system-ui, sans-serif }
+body.th-marah h1, body.th-marah h2, body.th-marah h3, body.th-marah b, body.th-marah .btn, body.th-marah .price, body.th-marah .chip, body.th-marah .pc .nm, body.th-marah .tabs a, body.th-marah .subnav a { font-family: "Readex Pro", "IBM Plex Sans Arabic", sans-serif }
+body.th-marah .bubs { display: block }
+body.th-marah .bubs i:nth-child(6n+1) { background: #FF7AA233 }
+body.th-marah .bubs i:nth-child(6n+2) { background: #FFD60040 }
+body.th-marah .bubs i:nth-child(6n+3) { background: #00C2E82e }
+body.th-marah .bubs i:nth-child(6n+4) { background: #8CC15233 }
+body.th-marah .bubs i:nth-child(6n+5) { background: #B794FF2e }
+body.th-marah .bubs i:nth-child(6n) { background: #FF9E5E33 }
+body.th-marah .hd { background: #ffffffd9; border-bottom: 0; box-shadow: 0 8px 24px -20px #1F235066 }
+body.th-marah .brand .ph { border-radius: 16px; background: linear-gradient(135deg, var(--p), var(--a)) }
+body.th-marah .brand b { color: var(--p); font-size: 20px }
+body.th-marah .ib { border: 0; border-radius: 50%; background: color-mix(in srgb, var(--a) 16%, #fff) }
+body.th-marah .ib svg { stroke: var(--p) }
+body.th-marah .ib i { background: #FF5C8A; border: 2px solid #fff }
+body.th-marah .sbar input { border: 0; background: #fff; box-shadow: 0 6px 18px -12px #1F235055; height: 50px }
+body.th-marah .subnav { background: none; border-bottom: 0 }
+body.th-marah .subnav a { border: 0; background: #fff; box-shadow: 0 4px 12px -8px #1F235055; color: var(--ink) }
+body.th-marah .subnav a:nth-child(1) { background: #FFE3EC }
+body.th-marah .subnav a:nth-child(2) { background: #FFF5C2 }
+body.th-marah .subnav a:nth-child(3) { background: #DDF4FB }
+body.th-marah .subnav a:nth-child(4) { background: #E6F6D8 }
+body.th-marah .banner { background: linear-gradient(135deg, var(--p), var(--a)); border-radius: 30px; margin: 14px 0 8px; padding: 34px 24px; min-height: 210px }
+body.th-marah .banner:after { display: block; border: 0; width: 170px; height: 170px; left: -50px; bottom: -60px; border-radius: 50%; background: #ffffff26 }
+body.th-marah .banner:before { content: ""; position: absolute; width: 70px; height: 70px; right: 24px; top: -24px; border-radius: 50%; background: #ffffff1f }
+body.th-marah .banner.img:before { inset: 0; width: auto; height: auto; top: 0; right: 0; border-radius: 0; background: linear-gradient(90deg, transparent, #0008) }
+body.th-marah .banner h1 { font-size: clamp(28px, 7.5vw, 42px) }
+body.th-marah .banner .bn-b1 { background: #FFD84D; color: var(--ink); border-radius: 999px; box-shadow: 0 6px 0 #E0B800; font-weight: 700 }
+body.th-marah .banner .bn-b2 { background: #ffffff26; color: #fff; border: 0; border-radius: 999px }
+body.th-marah .banner.hero-split { background: #fff; color: var(--ink) }
+body.th-marah .banner.hero-img:after, body.th-marah .banner.hero-img:before { display: none }
+body.th-marah .sec-t h2 { color: var(--p); font-size: 23px; display: flex; align-items: center; gap: 10px }
+body.th-marah .sec-t h2:before { content: ""; width: 12px; height: 12px; border-radius: 50%; background: #FF5C8A; box-shadow: 16px 0 0 #FFD600, 32px 0 0 #00C2E8; margin-left: 34px }
+body.th-marah .chip { border: 0; background: #fff; border-radius: 999px; box-shadow: 0 4px 12px -8px #1F235055; color: var(--ink) }
+body.th-marah .chip.on { background: var(--p); color: #fff }
+body.th-marah .grid { gap: 16px 12px }
+body.th-marah .pc { border: 0; border-radius: 26px; box-shadow: 0 14px 30px -18px color-mix(in srgb, var(--p) 45%, transparent); padding: 8px }
+body.th-marah .pc:hover { transform: translateY(-3px) rotate(-.4deg) }
+body.th-marah .pc .im { border-radius: 20px; overflow: hidden; background: color-mix(in srgb, var(--a) 14%, #fff) }
+body.th-marah .pc .tx { padding: 10px 6px 4px; gap: 3px }
+body.th-marah .pc .ct { display: inline-block; align-self: flex-start; background: #FFF5C2; color: #7A5B00; font-size: 11.5px; font-weight: 600; padding: 1px 9px; border-radius: 999px }
+body.th-marah .pc .nm { font-weight: 600 }
+body.th-marah .pc .price { color: var(--p); font-size: 17px; margin-top: 4px }
+body.th-marah .pc .add { display: flex; align-items: center; justify-content: center; margin-top: 8px; height: 42px; border-radius: 999px; background: #FFD84D; color: var(--ink); font: 700 14px "Readex Pro", sans-serif; box-shadow: 0 4px 0 #E0B800 }
+body.th-marah .tag { background: #FF5C8A; border-radius: 999px; transform: rotate(-6deg); top: 12px; right: 12px; padding: 4px 11px }
+body.th-marah .btn { border-radius: 999px; box-shadow: 0 5px 0 color-mix(in srgb, var(--p) 70%, #000) }
+body.th-marah .btn.alt { box-shadow: none }
+body.th-marah .tabs a:first-child { color: var(--p) }
+body.th-marah .sheet { border-radius: 28px 28px 0 0 }
+body.th-marah .s-cats.cards i, body.th-marah .s-cats.circ i { border-radius: 24px; box-shadow: 0 10px 22px -16px #1F235066 }
+body.th-marah .s-cats.circ i { border-radius: 50% }
+body.th-marah .s-offer { background: linear-gradient(135deg, #FF5C8A, #FF9E5E); border-radius: 28px }
+body.th-marah .s-offer .bn-b1 { background: #FFD84D; color: var(--ink); border-radius: 999px }
+body.th-marah .s-about, body.th-marah .s-rev figure, body.th-marah .s-faq details { border: 0; border-radius: 22px; box-shadow: 0 10px 26px -20px #1F235066 }
+body.th-marah .s-contact { background: #E6F6D8; border-radius: 28px }
+body.th-marah .s-contact h2, body.th-marah .s-about h2 { color: var(--p) }
+body.th-marah .ft { border-top: 0 }
+@media (prefers-reduced-motion: reduce) { body.th-marah .pc:hover, body.th-dukhoon .pc:hover { transform: none } }
+body.th-dukhoon .hd .ib[data-act=cart] { background: none; border: 0 }
+body.th-dukhoon .hd .ib[data-act=cart] svg { stroke: var(--ink) }
