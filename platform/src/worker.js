@@ -30,10 +30,10 @@ const NEED = {
   settings: ['settings'], products: ['settings', 'categories', 'products'], coupons: ['coupons'],
   signups: ['signups'], signupReject: ['signups'], categorySave: ['categories'], categoryDelete: ['categories'],
   couponSave: ['coupons'], couponDelete: ['coupons'], productSave: ['products'], productDelete: ['products'],
-  settingsSave: ['settings'], orders: ['orders'], prep: ['orders'], customers: ['orders'],
+  settingsSave: ['settings'], orders: ['orders'], newCount: ['orders'], prep: ['orders'], customers: ['orders'],
 };
 // admin actions that only read (allowed after a subscription ends)
-const READ_ONLY = new Set(['stats', 'orders', 'prep', 'signups', 'customers', 'products', 'coupons', 'settings', 'presets', 'bookings']);
+const READ_ONLY = new Set(['newCount', 'stats', 'orders', 'prep', 'signups', 'customers', 'products', 'coupons', 'settings', 'presets', 'bookings']);
 // settings that belong to a feature
 const FEATURE_SETTINGS = { offers: 'offers', shippers: 'shippers', banners: 'banners', assistant: 'assistant', uvSizes: 'uv', booking: 'booking' };
 
@@ -100,7 +100,7 @@ async function checkPass(pass, stored) {
 const storeToken = (env, st) => hmac(env.MASTER_KEY, 'store:' + st.slug + ':' + st.pass);
 const staffToken = async (env, st, m) => 's.' + m.id + '.' + await hmac(env.MASTER_KEY, 'staff:' + st.slug + ':' + m.id + ':' + m.pass);
 // what a staff member may do in the dashboard
-const STAFF_OK = new Set(['stats', 'orders', 'orderUpdate', 'prep', 'bookings', 'settings', 'products']);
+const STAFF_OK = new Set(['newCount', 'stats', 'orders', 'orderUpdate', 'prep', 'bookings', 'settings', 'products']);
 // who is calling: 'owner', a staff row, or null
 async function whoIs(env, st, token) {
   token = String(token || '');
@@ -257,6 +257,42 @@ async function throttleFail(env, k) {
 async function throttleClear(env, k) { await env.DB.prepare('DELETE FROM logins WHERE k = ?').bind(k).run(); }
 
 // ---------------- store API ----------------
+// ---------- new-order email (sent through the owner's Google Apps Script relay) ----------
+function storeLink(env, st) {
+  const root = String(env.ROOT_DOMAIN || '');
+  return root ? 'https://' + st.slug + '.' + root : 'https://jisr-platform.assasoman7.workers.dev/s/' + st.slug;
+}
+function hEsc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]); }
+function optText(o) {
+  if (!o) return '';
+  if (Array.isArray(o)) return o.join('، ');
+  if (typeof o === 'object') return Object.keys(o).map((k) => k + ': ' + (Array.isArray(o[k]) ? o[k].join('، ') : o[k])).filter((x) => !/: $/.test(x)).join(' · ');
+  return String(o);
+}
+function orderMail(env, st, s, o) {
+  const cur = s.currency || 'ر.ع', f = (n) => Number(n || 0).toFixed(3).replace(/\.?0+$/, '');
+  const rows = (o.items || []).map((it) => '<tr><td style="padding:6px 0">' + hEsc(it.name) + (optText(it.opts) ? '<br><small style="color:#777">' + hEsc(optText(it.opts)) + '</small>' : '') + '</td><td style="padding:6px 8px;text-align:center">×' + hEsc(it.qty) + '</td><td style="padding:6px 0;text-align:left">' + f(it.total != null ? it.total : (it.price || 0) * (it.qty || 1)) + '</td></tr>').join('');
+  const admin = storeLink(env, st) + '/admin#orders';
+  const html = '<div dir="rtl" style="font-family:Tahoma,Arial,sans-serif;max-width:520px;margin:auto;color:#1c2a2e">' +
+    '<h2 style="margin:0 0 6px">طلب جديد #' + hEsc(o.no) + '</h2><p style="margin:0 0 14px;color:#666">' + hEsc(s.name || st.name) + ' · ' + hEsc(o.date) + '</p>' +
+    '<p style="margin:0"><b>' + hEsc(o.name) + '</b> · <span dir="ltr">' + hEsc(o.phone) + '</span></p>' +
+    (o.region || o.address ? '<p style="margin:4px 0 0;color:#555">' + hEsc([o.region, o.address].filter(Boolean).join(' - ')) + '</p>' : '') +
+    '<table style="width:100%;border-collapse:collapse;margin:14px 0;border-top:1px solid #eee;border-bottom:1px solid #eee">' + rows + '</table>' +
+    (o.discount ? '<p style="margin:2px 0">الخصم: ' + f(o.discount) + ' ' + cur + '</p>' : '') +
+    (o.delivery ? '<p style="margin:2px 0">التوصيل: ' + f(o.delivery) + ' ' + cur + '</p>' : '') +
+    '<p style="margin:6px 0;font-size:18px"><b>الإجمالي: ' + f(o.total) + ' ' + cur + '</b></p>' +
+    '<p style="margin:2px 0;color:#555">الدفع: ' + hEsc(o.pay) + '</p>' +
+    (o.note ? '<p style="margin:8px 0;background:#f6f3ec;padding:8px;border-radius:6px">ملاحظة: ' + hEsc(o.note) + '</p>' : '') +
+    '<p style="margin:18px 0"><a href="' + admin + '" style="background:#1c2a2e;color:#fff;padding:11px 20px;border-radius:8px;text-decoration:none">افتح الطلب في لوحة التحكم</a></p>' +
+    '<p style="color:#999;font-size:12px">جسر عُمان · jisroman.com</p></div>';
+  return { to: String(s.email).trim(), subject: 'طلب جديد #' + o.no + ' - ' + (s.name || st.name) + ' (' + f(o.total) + ' ' + cur + ')', html };
+}
+async function sendMail(env, m) {
+  try {
+    await fetch(env.MAIL_HOOK, { method: 'POST', headers: { 'content-type': 'text/plain;charset=utf-8' }, body: JSON.stringify({ secret: env.MAIL_SECRET || '', to: m.to, subject: m.subject, html: m.html, name: 'جسر عُمان' }), redirect: 'follow' });
+  } catch (e) { }
+}
+
 async function storeApi(env, p, ctx) {
   const a = String(p.a || '');
   const st = await getStore(env, String(p.store || ''));
@@ -341,8 +377,9 @@ async function storeApi(env, p, ctx) {
     if ('shape' in p.settings && !SHAPES.has(p.settings.shape)) delete p.settings.shape;
   }
 
-  const pending = [];
+  const pending = [], mails = [];
   const coreEnv = {
+    notify(s, o) { if (s && s.email && env.MAIL_HOOK) mails.push(orderMail(env, st, s, o)); },
     now: nowStr, today: () => today(), dayOffset: (n) => today(n), has,
     saveFile(name, mime, b64) {
       const id = rid(24);
@@ -363,6 +400,7 @@ async function storeApi(env, p, ctx) {
   for (let i = 0; i < pending.length; i += 40) await env.DB.batch(pending.slice(i, i + 40));
   const changed = await db.commit();
   if (changed && a !== 'catalog') ctx.waitUntil(cacheDrop(st.slug));
+  for (const m of mails) ctx.waitUntil(sendMail(env, m));
 
   if (a === 'catalog') {
     out.features = plan.features;

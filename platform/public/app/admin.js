@@ -95,6 +95,30 @@
     }
   }
   function me() { planBar(); $('#me').innerHTML = (S.logo ? '<img src="' + esc(S.logo) + '" alt="">' : '<span class="ph">' + esc((S.name || 'م').charAt(0)) + '</span>') + '<div><b>' + esc(S.name) + '</b><small>لوحة التحكم</small></div>'; theme(S); }
+  // new-order alert: poll a light count, ring + toast + browser notification when a new order lands
+  var lastNo = null, baseTitle = document.title;
+  function chime() {
+    try {
+      var C = new (window.AudioContext || window.webkitAudioContext)();
+      [880, 1320, 1760].forEach(function (f, i) { var o = C.createOscillator(), g = C.createGain(), t = C.currentTime + i * 0.16; o.type = 'sine'; o.frequency.value = f; o.connect(g); g.connect(C.destination); g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(0.35, t + 0.02); g.gain.exponentialRampToValueAtTime(0.0001, t + 0.4); o.start(t); o.stop(t + 0.45); });
+    } catch (e) { }
+  }
+  function poll() {
+    Jisr.call('newCount').then(function (d) {
+      badge(d.n);
+      if (lastNo !== null && d.last > lastNo) {
+        chime(); toast('🔔 وصلك طلب جديد #' + d.last); document.title = '🔔 طلب جديد · ' + baseTitle;
+        if (window.Notification && Notification.permission === 'granted') try { new Notification('طلب جديد #' + d.last, { body: 'افتح لوحة التحكم لعرض الطلب', tag: 'jisr-order' }); } catch (e) { }
+        stale(); if ((view === 'orders' || view === 'home' || view === 'prep') && !$('#sh').classList.contains('on')) go(view);
+      }
+      lastNo = d.last;
+    }).catch(function () { });
+  }
+  function startPoll() {
+    poll(); setInterval(poll, 30000);
+    document.addEventListener('visibilitychange', function () { if (!document.hidden) { document.title = baseTitle; poll(); } });
+    document.addEventListener('click', function ask() { document.removeEventListener('click', ask); if (window.Notification && Notification.permission === 'default') try { Notification.requestPermission(); } catch (e) { } });
+  }
   function badge(n) { ['#nb', '#nb2'].forEach(function (s) { var e = $(s); if (e) { e.textContent = n; e.style.display = n ? '' : 'none'; } }); }
   function go(v) {
     view = v; $$('[data-v]').forEach(function (b) { b.classList.toggle('on', b.dataset.v === v || (v !== 'home' && v !== 'orders' && v !== 'prep' && v !== 'products' && b.dataset.v === 'more' && b.closest('.tabbar'))); });
@@ -616,6 +640,7 @@
 
   function boot() {
     shell();
+    startPoll();
     call('settings').then(function (s) { S = ov(s); me(); var v = (location.hash || '').slice(1); go(V[v] ? v : 'home'); setTimeout(function () { ['orders', 'prep', 'products', 'customers', 'coupons'].forEach(function (a, i) { setTimeout(function () { prefetch(a); }, i * 400); }); }, 1500); });
   }
   if (Jisr.token()) boot(); else login();

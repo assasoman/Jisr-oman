@@ -310,6 +310,12 @@ const JisrCore = (function () {
   };
 
   var ADM = {
+    // light check the admin panel polls for new orders
+    newCount: function (db) {
+      var n = 0, last = 0;
+      db.all('orders').forEach(function (o) { if (o.status === 'جديد') n++; if (num(o.no) > last) last = num(o.no); });
+      return { n: n, last: last };
+    },
     stats: function (db, a, env) {
       var orders = db.all('orders').map(orderOut), live = orders.filter(function (o) { return o.status !== 'ملغي'; });
       var today = env.today(), month = today.slice(0, 7);
