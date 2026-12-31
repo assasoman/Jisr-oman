@@ -119,6 +119,25 @@
     document.addEventListener('visibilitychange', function () { if (!document.hidden) { document.title = baseTitle; poll(); } });
     document.addEventListener('click', function ask() { document.removeEventListener('click', ask); if (window.Notification && Notification.permission === 'default') try { Notification.requestPermission(); } catch (e) { } });
   }
+  // ---------- install as an app (PWA) ----------
+  var installEvt = null;
+  try { if ('serviceWorker' in navigator) navigator.serviceWorker.register(HOME + 'admin-sw.js', { scope: HOME + 'admin' }).catch(function () { }); } catch (e) { }
+  window.addEventListener('beforeinstallprompt', function (e) { e.preventDefault(); installEvt = e; var c = $('#inst'); if (c) c.outerHTML = installCard(); bindInstall(); });
+  window.addEventListener('appinstalled', function () { var c = $('#inst'); if (c) c.remove(); });
+  function isApp() { return (window.matchMedia && matchMedia('(display-mode: standalone)').matches) || navigator.standalone === true; }
+  function installCard() {
+    var off = false; try { off = localStorage.getItem('jisr:noinst') === '1'; } catch (e) { }
+    if (isApp() || off) return '';
+    var ios = /iphone|ipad|ipod/i.test(navigator.userAgent);
+    var how = installEvt ? '<button class="btn" id="instb" style="margin-top:10px">ثبّت التطبيق</button>'
+      : ios ? '<p style="margin:8px 0 0;color:var(--mu)">من سفاري اضغط زر المشاركة <b>⬆︎</b> ثم «<b>إضافة إلى الشاشة الرئيسية</b>».</p>'
+      : '<p style="margin:8px 0 0;color:var(--mu)">من قائمة المتصفح <b>⋮</b> اختر «<b>تثبيت التطبيق</b>» أو «<b>إضافة إلى الشاشة الرئيسية</b>».</p>';
+    return '<div class="card" id="inst" style="display:flex;gap:14px;align-items:flex-start;margin-bottom:14px"><img src="/app/icons/jisr-192.png" alt="" style="width:52px;height:52px;border-radius:14px;flex:none"><div style="flex:1"><b style="font-size:16px">ثبّت لوحة التحكم على جوالك</b><p style="margin:4px 0 0;color:var(--mu)">تفتح بأيقونة مثل أي تطبيق، وتوصلك تنبيهات الطلبات وهي مفتوحة.</p>' + how + '</div><button id="instx" aria-label="إخفاء" style="background:none;border:0;font-size:22px;color:var(--mu);cursor:pointer">×</button></div>';
+  }
+  function bindInstall() {
+    var b = $('#instb'); if (b) b.onclick = function () { if (!installEvt) return; installEvt.prompt(); installEvt.userChoice.then(function () { installEvt = null; var c = $('#inst'); if (c) c.remove(); }); };
+    var x = $('#instx'); if (x) x.onclick = function () { try { localStorage.setItem('jisr:noinst', '1'); } catch (e) { } var c = $('#inst'); if (c) c.remove(); };
+  }
   function badge(n) { ['#nb', '#nb2'].forEach(function (s) { var e = $(s); if (e) { e.textContent = n; e.style.display = n ? '' : 'none'; } }); }
   function go(v) {
     view = v; $$('[data-v]').forEach(function (b) { b.classList.toggle('on', b.dataset.v === v || (v !== 'home' && v !== 'orders' && v !== 'prep' && v !== 'products' && b.dataset.v === 'more' && b.closest('.tabbar'))); });
@@ -134,13 +153,14 @@
       badge(d.counts['جديد'] || 0);
       var max = Math.max.apply(null, d.chart.map(function (c) { return c.total; }).concat([1]));
       $('#va').innerHTML = '<a class="sbtn alt" href="' + HOME + '" target="_blank">' + svg('store') + 'عرض المتجر</a>';
-      $('#vb').innerHTML = '<div class="cards">' +
+      $('#vb').innerHTML = installCard() + '<div class="cards">' +
         [['مبيعات اليوم', fm(d.today), cur()], ['مبيعات الشهر', fm(d.month), cur()], ['طلبات الشهر', d.ordersMonth, 'طلب'], ['طلبات مفتوحة', d.open, 'طلب']].map(function (c) { return '<div class="card stat"><small>' + c[0] + '</small><b>' + c[1] + ' <span>' + c[2] + '</span></b></div>'; }).join('') + '</div>' +
         '<div class="g2"><div class="card"><h3>المبيعات آخر 14 يومًا</h3><div class="chart">' + d.chart.map(function (c) { return '<div title="' + c.day + ': ' + fm(c.total) + '"><span style="height:' + Math.max(2, c.total / max * 100) + '%"></span><small>' + (+c.day.slice(8)) + '</small></div>'; }).join('') + '</div></div>' +
         '<div class="card"><h3>حالة الطلبات</h3>' + STATUSES.map(function (s) { return '<div class="li" style="padding:8px 0"><span class="' + stCls(s) + '">' + s + '</span><span class="t"></span><b class="v">' + (d.counts[s] || 0) + '</b></div>'; }).join('') + '</div></div>' +
         '<div class="g2"><div class="card"><h3>أحدث الطلبات <button data-v="orders">عرض الكل</button></h3>' + (d.recent.length ? d.recent.map(function (o) { return '<button class="li" style="width:100%;text-align:right" data-o="' + esc(o.id) + '"><div class="t"><b>#' + o.no + ' · ' + esc(o.name) + '</b><small>' + esc(o.date) + ' · ' + esc(o.region) + '</small></div><span class="' + stCls(o.status) + '">' + esc(o.status) + '</span><span class="v">' + fm(o.total) + '</span></button>'; }).join('') : '<p style="color:var(--mu)">لا توجد طلبات بعد</p>') + '</div>' +
         '<div class="card"><h3>الأكثر مبيعًا</h3>' + (d.best.length ? d.best.map(function (b, i) { return '<div class="li"><b style="color:var(--a);font-size:16px;width:20px">' + (i + 1) + '</b><div class="t"><b>' + esc(b.name) + '</b></div><span class="v">' + b.qty + '</span></div>'; }).join('') : '<p style="color:var(--mu)">لا توجد مبيعات بعد</p>') +
         (d.lowStock.length ? '<h3 style="margin-top:16px">كمية قليلة</h3>' + d.lowStock.map(function (p) { return '<div class="li"><div class="t"><b>' + esc(p.name) + '</b></div><span class="st st-ملغي">متبقٍ ' + p.stock + '</span></div>'; }).join('') : '') + '</div></div>';
+      bindInstall();
       $$('[data-o]', $('#vb')).forEach(function (b) { b.onclick = function () { call('orders').then(function (os) { cache.orders = os; orderSheet(os.filter(function (o) { return o.id === b.dataset.o; })[0]); }); }; });
     });
   };

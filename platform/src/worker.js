@@ -484,6 +484,23 @@ async function ownerApi(env, p) {
   throw new UserError('طلب غير معروف');
 }
 
+// ---------------- installable admin (PWA) ----------------
+function adminManifest(st, base) {
+  const m = { name: 'لوحة ' + st.name, short_name: String(st.name).slice(0, 12), description: 'لوحة تحكم متجر ' + st.name + ' على جسر عُمان',
+    lang: 'ar', dir: 'rtl', start_url: base + 'admin', scope: base + 'admin', display: 'standalone', orientation: 'portrait',
+    background_color: '#F6F7F7', theme_color: '#12344D',
+    icons: [{ src: '/app/icons/jisr-192.png', sizes: '192x192', type: 'image/png' }, { src: '/app/icons/jisr-512.png', sizes: '512x512', type: 'image/png' },
+      { src: '/app/icons/jisr-maskable-512.png', sizes: '512x512', type: 'image/png', purpose: 'maskable' }] };
+  return new Response(JSON.stringify(m), { headers: { 'content-type': 'application/manifest+json; charset=utf-8', 'cache-control': 'no-cache' } });
+}
+const ADMIN_SW = `const OFF='<!doctype html><html lang="ar" dir="rtl"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>لا يوجد اتصال</title><body style="font-family:system-ui;display:grid;place-items:center;min-height:100vh;margin:0;background:#F6F7F7;color:#12344D;text-align:center"><div><h2>ما فيه اتصال بالإنترنت</h2><p>تأكد من الاتصال وحاول مرة ثانية.</p><button onclick="location.reload()" style="font:inherit;padding:10px 22px;border:0;border-radius:12px;background:#12344D;color:#fff">إعادة المحاولة</button></div></body></html>';
+self.addEventListener('install',e=>self.skipWaiting());
+self.addEventListener('activate',e=>e.waitUntil(self.clients.claim()));
+self.addEventListener('fetch',e=>{if(e.request.mode!=='navigate')return;e.respondWith(fetch(e.request).catch(()=>new Response(OFF,{headers:{'content-type':'text/html; charset=utf-8'}})));});`;
+function adminSw(base) {
+  return new Response(ADMIN_SW, { headers: { 'content-type': 'text/javascript; charset=utf-8', 'cache-control': 'no-cache', 'service-worker-allowed': base + 'admin' } });
+}
+
 // ---------------- pages ----------------
 async function storePage(env, request, st, isAdmin, base) {
   const url = new URL(request.url);
@@ -496,7 +513,7 @@ async function storePage(env, request, st, isAdmin, base) {
     return new Response(html, { status: 503, headers: { 'content-type': 'text/html; charset=utf-8', 'cache-control': 'no-store' } });
   }
   const cfg = '{store:' + jsStr(st.slug) + ',name:' + jsStr(st.name) + ',home:' + jsStr(base) + ',admin:' + jsStr(base + 'admin') + '}';
-  html = html.split('{{NAME}}').join(htmlEsc(st.name)).split('{{CFG}}').join(cfg);
+  html = html.split('{{NAME}}').join(htmlEsc(st.name)).split('{{CFG}}').join(cfg).split('{{BASE}}').join(htmlEsc(base));
   return new Response(html, { headers: { 'content-type': 'text/html; charset=utf-8', 'cache-control': 'no-store' } });
 }
 
@@ -550,11 +567,19 @@ export default {
     }
     if (st) {
       if (path === '/admin' || path === '/admin/') return storePage(env, request, st, true, '/');
+      if (path === '/admin.webmanifest') return adminManifest(st, '/');
+      if (path === '/admin-sw.js') return adminSw('/');
       if (path === '/' || path === '') return storePage(env, request, st, false, '/');
       return env.ASSETS.fetch(request);
     }
 
     // 2) store by path: /s/<slug>/ and /s/<slug>/admin
+    m = path.match(/^\/s\/([a-z0-9-]{1,30})\/(admin\.webmanifest|admin-sw\.js)$/);
+    if (m) {
+      const s3 = await getStore(env, m[1]);
+      if (!s3) return new Response('Not found', { status: 404 });
+      return m[2] === 'admin-sw.js' ? adminSw('/s/' + m[1] + '/') : adminManifest(s3, '/s/' + m[1] + '/');
+    }
     m = path.match(/^\/s\/([a-z0-9-]{1,30})(\/admin)?\/?$/);
     if (m) {
       const s2 = await getStore(env, m[1]);
