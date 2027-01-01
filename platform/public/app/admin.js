@@ -538,12 +538,13 @@
       S = ov(s); me();
       var SX = JisrSections, T = SX.TYPES, L = SX.layout(s);
       var look = { theme: s.theme || 'marsa', primary: s.primary || '#225F5B', accent: s.accent || '#3E8E86', font: s.font || 'auto', shape: s.shape || 'round' };
+      var bgList = s.bgImage ? [s.bgImage] : [], bgFade = s.bgFade || '60', bgLast = s.bgImage || '';
       var feats = (S._plan && S._plan.features) || [];
       var saveT = 0;
       function save() {
         clearTimeout(saveT);
         saveT = setTimeout(function () {
-          call('settingsSave', { settings: { layout: JSON.stringify(L), theme: look.theme, primary: look.primary, accent: look.accent, font: look.font, shape: look.shape } })
+          call('settingsSave', { settings: { layout: JSON.stringify(L), theme: look.theme, primary: look.primary, accent: look.accent, font: look.font, shape: look.shape, bgImage: bgList[0] || '', bgFade: bgFade } })
             .then(function (r) { S = ov(r); theme(S); toast('تم الحفظ'); });
         }, 500);
       }
@@ -555,9 +556,14 @@
         '<label>الثيم</label><div class="dpick" id="dth" style="margin-bottom:8px">' + Object.keys(SX.THEMES).map(function (k) { return '<button type="button" data-th="' + k + '"' + (k === look.theme ? ' style="border-color:var(--p);box-shadow:0 0 0 2px var(--p)"' : '') + '><b>' + esc(SX.THEMES[k][0]) + '</b><small>' + esc(SX.THEMES[k][1]) + '</small></button>'; }).join('') + '</div>' +
         '<div class="two"><label>اللون الأساسي<input type="color" id="dp" value="' + esc(look.primary) + '"></label><label>اللون الثانوي<input type="color" id="da" value="' + esc(look.accent) + '"></label></div>' +
         '<div class="two"><label>الخط<select id="df">' + opt(SX.FONTS, look.font) + '</select></label><label>الزوايا<select id="dsh">' + opt(SX.SHAPES, look.shape) + '</select></label></div>' +
+        '<label>خلفية الموقع</label><p style="color:var(--mu);font-size:12.5px;margin:0 0 6px">صورة تظهر ورا كل صفحات المتجر. اختاري صورة هادية بدون كلام، والأفضل بالطول.</p><div class="imgs" id="dbg"></div>' +
+        '<label>وضوح الخلفية<select id="dbf"><option value="30"' + (bgFade === '30' ? ' selected' : '') + '>واضحة</option><option value="60"' + (bgFade === '60' ? ' selected' : '') + '>متوسطة</option><option value="80"' + (bgFade === '80' ? ' selected' : '') + '>خفيفة جدًا</option></select></label>' +
         '<button type="button" class="sbtn alt" id="dpre" style="width:max-content">تغيير القالب</button></div>' +
         '<div class="card"><h3>أقسام الصفحة الرئيسية</h3><p style="color:var(--mu);font-size:13px">رتّب الأقسام بالأسهم، وشغّل أو طفّ أي قسم، واضغط «تعديل» لتغيير محتواه. التغييرات تنحفظ مباشرة.</p><div id="dl" class="dlist"></div>' +
         '<button type="button" class="sbtn" id="dadd" style="width:max-content;margin-top:10px">+ إضافة قسم</button></div>';
+      uploader($('#dbg'), bgList, 1);
+      $('#dbf').onchange = function () { bgFade = this.value; save(); };
+      clearInterval(window.__bgT); window.__bgT = setInterval(function () { var cur = bgList[0] || ''; if (cur !== bgLast && $('#dbg')) { bgLast = cur; save(); } }, 800);
       $('#dpre').onclick = function () {
         call('presets').then(function (P) {
           sheet('اختر قالب', '<p style="color:var(--mu);font-size:13px;margin-bottom:10px">القالب يغيّر أقسام صفحتك الرئيسية ونصوصها. منتجاتك وطلباتك ما تتأثر.</p><div class="dpick">' + P.map(function (p) {

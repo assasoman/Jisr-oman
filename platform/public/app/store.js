@@ -34,6 +34,11 @@
   function theme() {
     var s = D.settings, r = document.documentElement.style;
     if (s.primary) r.setProperty('--p', s.primary); if (s.accent) r.setProperty('--a', s.accent);
+    var bgu = String(s.bgImage || ''), bgd = document.getElementById('sitebg');
+    if (/^\/f\/[a-z0-9]+$/.test(bgu) || /^https:\/\//.test(bgu)) {
+      if (!bgd) { bgd = document.createElement('div'); bgd.id = 'sitebg'; document.body.insertBefore(bgd, document.body.firstChild); }
+      bgd.style.backgroundImage = 'url("' + bgu.replace(/"/g, '') + '")'; bgd.style.setProperty('--bgf', (+s.bgFade || 60) / 100); document.body.classList.add('hasbg');
+    } else { if (bgd) bgd.remove(); document.body.classList.remove('hasbg'); }
     document.title = s.name || 'متجر';
     var m = document.querySelector('meta[name=theme-color]'); if (m) m.content = s.primary || '#225F5B';
     $('#brand').innerHTML = (s.logo ? '<img src="' + esc(s.logo) + '" alt="">' : '<span class="ph">' + esc((s.name || 'م').trim().charAt(0)) + '</span>') + '<b>' + esc(s.name) + '</b>';

@@ -19,12 +19,12 @@ const JisrCore = (function () {
     bannerTitle: 'تسوّق بسهولة', bannerText: 'اختر منتجاتك وأرسل طلبك خلال دقيقة', bannerImage: '',
     delivery: JSON.stringify(REGIONS.map(function (r) { return { region: r, fee: r === 'مسقط' ? 1.5 : 2.5, on: true }; })),
     payCOD: 'true', payTransfer: 'false', transferInfo: '', minOrder: '0', notice: '', open: 'true',
-    banners: '[]', assistant: JSON.stringify({ name: 'المساعد', qa: [] }), layout: '', theme: 'marsa', font: 'auto', shape: 'round', kind: 'shop', menuLabel: 'المنتجات',
+    banners: '[]', assistant: JSON.stringify({ name: 'المساعد', qa: [] }), layout: '', theme: 'marsa', font: 'auto', shape: 'round', bgImage: '', bgFade: '60', kind: 'shop', menuLabel: 'المنتجات',
     booking: JSON.stringify({ days: [0, 1, 2, 3, 4, 6], from: '09:00', to: '21:00', cap: 1, lead: 60, max: 30 }),
     shippers: '[]', offers: '[]',
     uvSizes: JSON.stringify([{ name: 'A4', w: 210, h: 297, price: '' }, { name: 'A3', w: 297, h: 420, price: '' }])
   };
-  var PUBLIC_KEYS = ['name', 'tagline', 'logo', 'primary', 'accent', 'whatsapp', 'instagram', 'currency', 'bannerTitle', 'bannerText', 'bannerImage', 'delivery', 'payCOD', 'payTransfer', 'transferInfo', 'minOrder', 'notice', 'open', 'banners', 'assistant', 'layout', 'theme', 'font', 'shape', 'kind', 'menuLabel', 'booking'];
+  var PUBLIC_KEYS = ['name', 'tagline', 'logo', 'primary', 'accent', 'whatsapp', 'instagram', 'currency', 'bannerTitle', 'bannerText', 'bannerImage', 'delivery', 'payCOD', 'payTransfer', 'transferInfo', 'minOrder', 'notice', 'open', 'banners', 'assistant', 'layout', 'theme', 'font', 'shape', 'bgImage', 'bgFade', 'kind', 'menuLabel', 'booking'];
 
   function num(v) { var n = parseFloat(v); return isNaN(n) ? 0 : n; }
   function r3(n) { return Math.round(n * 1000) / 1000; }

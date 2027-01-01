@@ -307,3 +307,5 @@ body{padding-bottom:96px}
 .opt .chip small{opacity:.75;font-size:11.5px}
 
 .pc .ct,.pc .add{display:none}
+
+#sitebg{position:fixed;inset:0;z-index:-1;background-size:cover;background-position:center;pointer-events:none}#sitebg:after{content:'';position:absolute;inset:0;background:var(--bg);opacity:var(--bgf,.6)}body.hasbg{background:transparent!important}
