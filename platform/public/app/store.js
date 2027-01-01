@@ -37,7 +37,7 @@
     document.title = s.name || 'متجر';
     var m = document.querySelector('meta[name=theme-color]'); if (m) m.content = s.primary || '#225F5B';
     $('#brand').innerHTML = (s.logo ? '<img src="' + esc(s.logo) + '" alt="">' : '<span class="ph">' + esc((s.name || 'م').trim().charAt(0)) + '</span>') + '<b>' + esc(s.name) + '</b>';
-    $('#notice').innerHTML = s.notice ? esc(s.notice) : ''; $('#notice').style.display = s.notice ? '' : 'none';
+    $('#notice').innerHTML = ''; $('#notice').style.display = 'none'; // the announcement shows once, in the moving bar below
     var ml = s.menuLabel || 'المنتجات';
     document.querySelectorAll('.subnav a[href="#grid"]').forEach(function (a) { a.textContent = ml; });
     document.querySelectorAll('.tabs a[href="#grid"]').forEach(function (a) { var t = a.lastChild; if (t && t.nodeType === 3) t.textContent = ml; });
