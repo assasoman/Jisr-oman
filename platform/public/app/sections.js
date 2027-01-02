@@ -11,13 +11,14 @@
     hero: {
       label: 'الواجهة الرئيسية', hint: 'أول شي يشوفه الزبون', fixed: false, one: true,
       fields: [
-        { k: 'style', l: 'الشكل', kind: 'select', opts: [['text', 'نص فقط'], ['image', 'صورة خلفية مع نص'], ['split', 'نص وصورة جنبه'], ['slides', 'بنرات تتبدل وحدها', 'banners'], ['photo', 'صورة كاملة بدون نص']] },
+        { k: 'style', l: 'الشكل', kind: 'select', opts: [['theme', 'تصميم القالب مع صور منتجاتك'], ['slides', 'بنرات تتبدل وحدها', 'banners'], ['photo', 'صورة كاملة بدون نص']] },
+        { k: 'kick', l: 'سطر صغير فوق العنوان', kind: 'text', ph: 'مثلًا: طازج كل يوم', show: ['theme'] },
         { k: 'title', l: 'العنوان', kind: 'text' }, { k: 'text', l: 'النص', kind: 'textarea' },
         { k: 'btn', l: 'نص الزر', kind: 'text', ph: 'تسوّق الآن' },
-        { k: 'img', l: 'الصورة', kind: 'image', show: ['image', 'split', 'photo'] },
+        { k: 'img', l: 'الصورة (اختيارية: بدونها تنعرض صور منتجاتك)', kind: 'image', show: ['theme', 'photo'] },
         { k: 'imgs', l: 'صور البنرات (حتى 8، المقاس المناسب 1000 × 435)', kind: 'images', max: 8, show: ['slides'] },
       ],
-      def: { style: 'text', title: 'أهلًا بك في متجرنا', text: 'اختر منتجاتك وأرسل طلبك بسهولة', btn: 'تسوّق الآن' },
+      def: { style: 'theme', kick: '', title: 'أهلًا بك في متجرنا', text: 'اختر منتجاتك وأرسل طلبك بسهولة', btn: 'تسوّق الآن' },
     },
     cats: {
       label: 'تصفح الأقسام', hint: 'أقسامك بصور كبيرة', one: true,
@@ -81,7 +82,7 @@
     var banners = jlist(s.banners);
     var hero = make('hero', { title: s.bannerTitle || TYPES.hero.def.title, text: s.bannerText || '' });
     if (banners.length) { hero.v.style = 'slides'; hero.v.imgs = banners; }
-    else if (s.bannerImage) { hero.v.style = 'image'; hero.v.img = s.bannerImage; }
+    else if (s.bannerImage) { hero.v.img = s.bannerImage; }
     var L = [hero, make('featured'), make('products'), make('custom')];
     if (s.whatsapp || s.instagram) L.push(make('contact'));
     return L;
@@ -90,7 +91,7 @@
     var L = jlist(s.layout).filter(function (x) { return x && TYPES[x.t]; });
     if (!L.length) L = defaults(s);
     if (!L.some(function (x) { return x.t === 'products'; })) L.push(make('products'));
-    L.forEach(function (x) { var d = TYPES[x.t].def; x.v = x.v || {}; for (var k in d) if (!(k in x.v)) x.v[k] = d[k]; if (!x.id) x.id = uid(); });
+    L.forEach(function (x) { if (x.t === 'hero' && x.v && /^(text|image|split)$/.test(x.v.style || '')) x.v.style = 'theme'; var d = TYPES[x.t].def; x.v = x.v || {}; for (var k in d) if (!(k in x.v)) x.v[k] = d[k]; if (!x.id) x.id = uid(); });
     return L;
   }
   // may this store show this section?
@@ -107,17 +108,55 @@
 
   // ---------------- storefront renderers ----------------
   var R = {};
+  // the theme's own front page, filled with the store's photos
+  var HX = { marsa: 'deck', anaqa: 'look', souq: 'shop', fakhama: 'fakhama', dukhoon: 'dukhoon', marah: 'marah' };
+  var IC = {
+    truck: '<path d="M3 7h11v9H3zM14 10h4l3 3v3h-7"/><circle cx="7" cy="17.5" r="1.6"/><circle cx="17" cy="17.5" r="1.6"/>',
+    cash: '<rect x="3" y="6" width="18" height="12" rx="2"/><circle cx="12" cy="12" r="2.5"/>',
+    bolt: '<path d="M13 3 5 14h6l-1 7 8-11h-6z"/>',
+    cal: '<rect x="4" y="5" width="16" height="15" rx="2"/><path d="M4 10h16M9 3v4M15 3v4"/>'
+  };
+  function money(p, c) { var u = p.sale != null && p.sale > 0 && p.sale < p.price; var n = +(u ? p.sale : p.price) || 0; return String(+n.toFixed(3)) + ' ' + (c.s.currency || 'ر.ع'); }
+  function heroTheme(v, c, txt, btn, wa) {
+    var th = HX[c.s.theme] || 'deck', s = c.s, P = c.D.products || [];
+    var withImg = P.filter(function (p) { return p.images && safeUrl(p.images[0]); });
+    withImg.sort(function (a, b) { return (b.featured ? 1 : 0) - (a.featured ? 1 : 0); });
+    var items = withImg.slice(0, 3).map(function (p) { return { s: safeUrl(p.images[0]), nm: p.name || '', pr: money(p, c) }; });
+    var main = safeUrl(v.img); if (main) items = [{ s: main, nm: '', pr: '' }].concat(items).slice(0, 3);
+    if (!items.length) return '';
+    var I = function (it, cls) { return '<i' + (cls ? ' class="' + cls + '"' : '') + '><img src="' + esc(it.s) + '" alt=""></i>'; };
+    var tr = [];
+    if (P.some(function (p) { return p.kind === 'digital'; })) tr.push(['bolt', 'تحميل فوري']);
+    if (P.some(function (p) { return p.kind === 'service'; }) && c.features.indexOf('booking') >= 0) tr.push(['cal', 'حجز أونلاين']);
+    var phys = P.some(function (p) { return p.kind !== 'digital' && p.kind !== 'service'; });
+    if ((s.delivery || []).length && phys) tr.push(['truck', 'توصيل لباب البيت']);
+    if (String(s.payCOD) !== 'false' && phys) tr.push(['cash', 'الدفع عند الاستلام']);
+    tr = tr.slice(0, 3);
+    var trust = tr.length ? '<div class="hx-trust">' + tr.map(function (t) { return '<span><svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">' + IC[t[0]] + '</svg>' + t[1] + '</span>'; }).join('') + '</div>' : '';
+    var kickTx = v.kick || s.tagline || '';
+    var kick = kickTx ? '<span class="hx-kick">' + esc(kickTx) + '</span>' : '';
+    var h = (v.title ? '<h1>' + esc(v.title) + '</h1>' : '') + (v.text ? '<p>' + nl(v.text) + '</p>' : '');
+    var act = (btn || wa) ? '<div class="hx-act">' + btn + wa + '</div>' : '';
+    var html;
+    if (th === 'deck') html = kick + h + '<div class="hx-fan">' + [items[1], items[2], items[0]].filter(Boolean).map(function (it) { return '<div' + (it.pr ? '' : ' class="full"') + '>' + I(it) + (it.pr ? '<span><u>' + esc(it.nm) + '</u><em>' + esc(it.pr) + '</em></span>' : '') + '</div>'; }).join('') + '</div>' + act;
+    else if (th === 'look') html = '<div class="hx-rail">' + (items[1] ? I(items[1], 'r') : '') + (items[2] ? I(items[2], 'l') : '') + I(items[0], 'c') + '</div>' + (items.length > 1 ? '<div class="hx-dots">' + items.map(function (x, i) { return '<b' + (i ? '' : ' class="on"') + '></b>'; }).join('') + '</div>' : '') + kick + h + act;
+    else if (th === 'shop') html = '<div class="hx-awn"></div>' + (kickTx ? '<span class="hx-sign">' + esc(kickTx) + '</span>' : '<span class="hx-sign">' + esc(s.name || '') + '</span>') + h + '<div class="hx-win"><div class="hx-row">' + items.map(function (it) { return '<div>' + (it.pr ? '<b>' + esc(it.pr) + '</b>' : '') + I(it) + '</div>'; }).join('') + '</div><div class="hx-shelf"></div></div>' + act;
+    else if (th === 'fakhama') html = '<div class="hx-media">' + I(items[0]) + '</div>' + kick + h.replace('</h1>', '</h1><div class="hx-rule"><i></i></div>') + act + trust;
+    else if (th === 'dukhoon') html = '<div class="hx-wrap"><div>' + kick + h + '</div><div class="hx-media"><div class="hx-smoke"><s></s><s></s><s></s></div>' + I(items[0]) + '</div></div>' + act + trust;
+    else html = '<div class="hx-media">' + items.map(function (it) { return I(it); }).join('') + '</div>' + h + act + trust;
+    return '<div class="hx hx-' + th + '">' + html + '</div>';
+  }
   R.hero = function (v, c) {
-    var style = v.style, btn = v.btn ? '<a class="bn-b1" href="#grid">' + esc(v.btn) + '</a>' : '';
-    var wa = c.s.whatsapp ? '<a class="bn-b2" href="https://wa.me/' + esc(String(c.s.whatsapp).replace(/\D/g, '')) + '" target="_blank" rel="noopener">واتساب</a>' : '';
+    var style = v.style, btn = v.btn ? '<a class="bn-b1 hx-b1" href="#grid">' + esc(v.btn) + '</a>' : '';
+    var wa = c.s.whatsapp ? '<a class="bn-b2 hx-b2" href="https://wa.me/' + esc(String(c.s.whatsapp).replace(/\D/g, '')) + '" target="_blank" rel="noopener">واتساب</a>' : '';
     var imgs = (v.imgs || []).map(safeUrl).filter(Boolean).slice(0, 8);
-    if (style === 'slides' && (c.features.indexOf('banners') < 0 || !imgs.length)) { style = imgs.length || safeUrl(v.img) ? 'photo' : 'text'; if (!v.img && imgs[0]) v = Object.assign({}, v, { img: imgs[0] }); }
+    if (style === 'slides' && (c.features.indexOf('banners') < 0 || !imgs.length)) { style = imgs.length || safeUrl(v.img) ? 'photo' : 'theme'; if (!v.img && imgs[0]) v = Object.assign({}, v, { img: imgs[0] }); }
     var img = safeUrl(v.img);
     if (style === 'slides') return '<section class="banner hero-img"><div class="slides">' + imgs.map(function (u, i) { return '<a href="#grid" class="sl' + (i ? '' : ' on') + '"><img src="' + esc(u) + '" alt="' + esc(v.title || '') + '"' + (i ? ' loading="lazy"' : '') + '></a>'; }).join('') + '</div>' + (imgs.length > 1 ? '<div class="dots">' + imgs.map(function (u, i) { return '<i' + (i ? '' : ' class="on"') + '></i>'; }).join('') + '</div>' : '') + '</section>';
     if (style === 'photo' && img) return '<section class="banner hero-img"><a href="#grid"><img src="' + esc(img) + '" alt="' + esc(v.title || '') + '"></a></section>';
     var txt = (v.title ? '<h1>' + esc(v.title) + '</h1>' : '') + (v.text ? '<p>' + nl(v.text) + '</p>' : '') + ((btn || wa) ? '<div class="bn-act">' + btn + wa + '</div>' : '');
-    if (style === 'split' && img) return '<section class="banner hero-split"><div class="hs-tx">' + txt + '</div><div class="hs-im"><img src="' + esc(img) + '" alt=""></div></section>';
-    if (style === 'image' && img) return '<section class="banner img" style="background-image:url(&quot;' + esc(img) + '&quot;)">' + txt + '</section>';
+    var t = heroTheme(v, c, txt, btn, wa); if (t) return t;
+    if (img) return '<section class="banner img" style="background-image:url(&quot;' + esc(img) + '&quot;)">' + txt + '</section>';
     return '<section class="banner">' + txt + '</section>';
   };
   R.cats = function (v, c) {

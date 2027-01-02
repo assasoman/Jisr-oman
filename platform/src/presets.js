@@ -9,7 +9,7 @@ export const PRESETS = {
     label: 'متجر منتجات', hint: 'ملابس، عطور، هدايا، إلكترونيات، أي منتجات تنشحن أو تنستلم',
     settings: { menuLabel: 'المنتجات', primary: '#1F4FA8', accent: '#F2B134', theme: 'marsa', shape: 'soft' },
     layout: [
-      S('hero', { style: 'split', title: 'كل اللي تحتاجه في مكان واحد', text: 'تسوّق بسهولة واطلب من جوالك، ونوصلك لين باب البيت.', btn: 'تسوّق الآن' }),
+      S('hero', { style: 'theme', title: 'كل اللي تحتاجه في مكان واحد', text: 'تسوّق بسهولة واطلب من جوالك، ونوصلك لين باب البيت.', btn: 'تسوّق الآن' }),
       S('offer', { title: 'عرض الأسبوع', text: 'خصومات على منتجات مختارة', btn: 'شوف العرض' }, false),
       S('cats', { title: 'تسوّق حسب القسم', style: 'cards' }),
       S('featured', { title: 'الأكثر طلبًا', mode: 'featured' }),
@@ -24,7 +24,7 @@ export const PRESETS = {
     label: 'مطعم أو كافيه', hint: 'منيو بأقسام، أطباق ومشروبات، طلب توصيل',
     settings: { menuLabel: 'المنيو', primary: '#B3261E', accent: '#FFC845', theme: 'souq', shape: 'soft' },
     layout: [
-      S('hero', { style: 'image', title: 'أطيب الأطباق توصلك لين بابك', text: 'اختار من المنيو واطلب بضغطة.', btn: 'اطلب الآن' }),
+      S('hero', { style: 'theme', title: 'أطيب الأطباق توصلك لين بابك', text: 'اختار من المنيو واطلب بضغطة.', btn: 'اطلب الآن' }),
       S('cats', { title: 'المنيو', style: 'circles' }),
       S('featured', { title: 'أطباقنا المميزة', mode: 'featured' }),
       S('offer', { title: 'وجبة اليوم', text: 'عرض خاص لفترة محدودة', btn: 'اطلبها' }, false),
@@ -39,7 +39,7 @@ export const PRESETS = {
     label: 'خدمات وحجوزات', hint: 'صالون، عيادة، تصوير، تدريب، أي خدمة بموعد',
     settings: { menuLabel: 'الخدمات', primary: '#5A3E5D', accent: '#C9A27E', theme: 'anaqa', shape: 'sharp' },
     layout: [
-      S('hero', { style: 'split', title: 'احجز موعدك بسهولة', text: 'اختر الخدمة اللي تناسبك، ونتواصل معك لتأكيد الموعد.', btn: 'شوف الخدمات' }),
+      S('hero', { style: 'theme', title: 'احجز موعدك بسهولة', text: 'اختر الخدمة اللي تناسبك، ونتواصل معك لتأكيد الموعد.', btn: 'شوف الخدمات' }),
       S('products', { title: 'خدماتنا' }),
       S('about', { title: 'من نحن', text: '' }),
       S('reviews', { title: 'تجارب عملائنا' }),
@@ -53,7 +53,7 @@ export const PRESETS = {
     label: 'طلبات مخصصة', hint: 'طباعة، كيك، تفصيل، هدايا بالاسم، أي طلب حسب رغبة الزبون',
     settings: { menuLabel: 'منتجاتنا', primary: '#0E6B5C', accent: '#FF8A3D', theme: 'souq', shape: 'soft' },
     layout: [
-      S('hero', { style: 'image', title: 'صمّم طلبك على ذوقك', text: 'أرسل لنا فكرتك أو صورتك، ونجهزها لك بأعلى جودة.', btn: 'ابدأ طلبك' }),
+      S('hero', { style: 'theme', title: 'صمّم طلبك على ذوقك', text: 'أرسل لنا فكرتك أو صورتك، ونجهزها لك بأعلى جودة.', btn: 'ابدأ طلبك' }),
       S('custom', { title: 'اطلب تصميمك', text: 'ارفع صورك مع العدد والمقاس المطلوب' }),
       S('gallery', { title: 'من أعمالنا' }),
       S('featured', { title: 'الأكثر طلبًا', mode: 'featured' }),
@@ -68,7 +68,7 @@ export const PRESETS = {
     label: 'منتجات رقمية', hint: 'ملفات، قوالب، دورات، تحمّلها بعد تأكيد الطلب',
     settings: { menuLabel: 'الملفات', primary: '#2D2A8C', accent: '#38B2AC', theme: 'marsa', shape: 'soft' },
     layout: [
-      S('hero', { style: 'text', title: 'ملفات جاهزة تحمّلها مباشرة', text: 'اطلب الملف، وبعد تأكيد الطلب ينزل لك من صفحة تتبع الطلب.', btn: 'تصفح الملفات' }),
+      S('hero', { style: 'theme', title: 'ملفات جاهزة تحمّلها مباشرة', text: 'اطلب الملف، وبعد تأكيد الطلب ينزل لك من صفحة تتبع الطلب.', btn: 'تصفح الملفات' }),
       S('featured', { title: 'الجديد', mode: 'new' }),
       S('cats', { title: 'التصنيفات', style: 'cards' }),
       S('products', { title: 'كل الملفات' }),
