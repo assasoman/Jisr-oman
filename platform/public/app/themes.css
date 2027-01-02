@@ -568,3 +568,34 @@ body.th-ard .s-offer { background: var(--ink) }
 /* add-to-cart always sits at the bottom of the card, even when a neighbour's name takes two lines */
 body.th-fakhama .pc .tx > .price, body.th-dukhoon .pc .tx > .price, body.th-marah .pc .tx > .price { margin-bottom: 10px }
 body.th-fakhama .pc .add, body.th-dukhoon .pc .add, body.th-marah .pc .add { margin-top: auto }
+
+/* ===== category section: three extra looks (any theme) ===== */
+/* أقواس: tall Omani arches in a row that scrolls sideways */
+.s-cats.arch { display: flex; gap: 14px; overflow-x: auto; padding: 14px 2px 6px; scroll-snap-type: x mandatory; scrollbar-width: none; grid-template-columns: none }
+.s-cats.arch::-webkit-scrollbar { display: none }
+.s-cats.arch button { flex: 0 0 116px; scroll-snap-align: start; background: none; border: 0; padding: 0; display: flex; flex-direction: column; align-items: center; gap: 10px; cursor: pointer }
+.s-cats.arch i { position: relative; display: block; width: 104px; height: 144px; border-radius: 52px 52px 6px 6px; overflow: visible; background: color-mix(in srgb, var(--p) 10%, #fff) }
+.s-cats.arch i:before { content: ""; position: absolute; inset: -6px; border: 1.5px solid color-mix(in srgb, var(--p) 45%, var(--a)); border-radius: 58px 58px 9px 9px; pointer-events: none }
+.s-cats.arch i img, .s-cats.arch i span { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; border-radius: 52px 52px 6px 6px; display: flex; align-items: center; justify-content: center; font-size: 30px; font-weight: 700; color: var(--p) }
+.s-cats.arch b { font-size: 14.5px; color: var(--ink); text-align: center; line-height: 1.35 }
+/* مربعات كبيرة: photo tiles, name on the photo, first one wide */
+.s-cats.tiles { display: grid; grid-template-columns: 1fr 1fr; gap: 10px }
+.s-cats.tiles button { position: relative; height: 170px; border: 0; padding: 0; border-radius: var(--r, 14px); overflow: hidden; background: color-mix(in srgb, var(--p) 12%, #fff); cursor: pointer }
+.s-cats.tiles button:first-child { grid-column: 1 / -1; height: 190px }
+.s-cats.tiles i { position: absolute; inset: 0; display: block }
+.s-cats.tiles i img { width: 100%; height: 100%; object-fit: cover; transition: transform .4s }
+.s-cats.tiles i span { display: flex; width: 100%; height: 100%; align-items: center; justify-content: center; font-size: 40px; font-weight: 700; color: var(--p) }
+.s-cats.tiles button:after { content: ""; position: absolute; inset: 0; background: linear-gradient(0deg, color-mix(in srgb, var(--p) 85%, #000) 0%, transparent 60%) }
+.s-cats.tiles b { position: absolute; z-index: 1; right: 14px; left: 14px; bottom: 12px; color: #fff; font-size: 16px; text-align: right; display: flex; justify-content: space-between; align-items: center }
+.s-cats.tiles b:after { content: "←"; width: 30px; height: 30px; border-radius: 50%; background: var(--a); color: var(--p); display: inline-flex; align-items: center; justify-content: center; font-size: 15px }
+.s-cats.tiles button:active i img { transform: scale(1.05) }
+/* قائمة: one row per category with photo, count and a browse tag */
+.s-cats.list { display: flex; flex-direction: column; gap: 10px }
+.s-cats.list button { display: grid; grid-template-columns: 78px 1fr auto; grid-template-rows: auto auto; column-gap: 14px; align-items: center; text-align: right; padding: 10px; border: 1px solid var(--line); border-radius: var(--r, 14px); background: var(--card, #fff); cursor: pointer }
+.s-cats.list i { grid-row: 1 / 3; display: block; width: 78px; height: 78px; border-radius: calc(var(--r, 14px) - 4px); overflow: hidden; background: color-mix(in srgb, var(--p) 10%, #fff) }
+.s-cats.list i img { width: 100%; height: 100%; object-fit: cover }
+.s-cats.list i span { display: flex; width: 100%; height: 100%; align-items: center; justify-content: center; font-size: 26px; font-weight: 700; color: var(--p) }
+.s-cats.list b { font-size: 16px; color: var(--ink); align-self: end }
+.s-cats.list small { grid-column: 2; color: var(--mu); font-size: 13px; align-self: start }
+.s-cats.list em { grid-column: 3; grid-row: 1 / 3; font-style: normal; font-size: 13px; font-weight: 700; color: var(--p); background: color-mix(in srgb, var(--p) 9%, #fff); border-radius: 30px; padding: 7px 14px }
+.s-cats.list em:after { content: " ←" }
