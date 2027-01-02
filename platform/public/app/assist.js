@@ -5,15 +5,18 @@
   var N = function (s) { return String(s || '').replace(/[أإآ]/g, 'ا').replace(/ى/g, 'ي').replace(/ة/g, 'ه').replace(/[\u064B-\u0652]/g, '').toLowerCase(); };
   var built = false;
 
-  window.addEventListener('jisr:catalog', function (e) {
-    var D = e.detail || {}, s = D.settings || {};
+  // the store may have drawn from its saved catalog before this file loaded, so also read what it already has
+  function onCatalog(D) {
+    D = D || {}; var s = D.settings || {};
     if (built || (D.features || []).indexOf('assistant') < 0) return;
     var cfg; try { cfg = JSON.parse(s.assistant || '{}'); } catch (x) { cfg = {}; }
     var qa = (cfg.qa || []).filter(function (x) { return x && x.q && x.a; }).slice(0, 10);
     if (!qa.length) return;
     built = true;
     build(String(cfg.name || 'المساعد').slice(0, 30), qa, String(s.whatsapp || '').replace(/\D/g, ''));
-  });
+  }
+  window.addEventListener('jisr:catalog', function (e) { onCatalog(e.detail); });
+  if (window.JISR_D) onCatalog(window.JISR_D);
 
   function build(name, qa, wa) {
     var waLink = wa ? '<a href="https://wa.me/' + wa + '" target="_blank" rel="noopener">تواصل معنا على الواتساب</a>' : '';

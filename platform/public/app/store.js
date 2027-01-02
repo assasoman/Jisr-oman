@@ -422,7 +422,7 @@
     (function () {
       D = JSON.parse(JSON.stringify(d)); var th = (window.JISR || {}).theme || {}; for (var k in th) D.settings[k] = th[k]; D.settings.minOrder = +D.settings.minOrder || 0; theme(); drawPage(); renderCats(); renderGrid(); badge();
       if (String(D.settings.open) === 'false') { $('#notice').style.display = ''; $('#notice').textContent = 'المتجر لا يستقبل الطلبات حاليًا'; }
-      try { window.dispatchEvent(new CustomEvent('jisr:catalog', { detail: D })); } catch (e) { }
+      window.JISR_D = D; try { window.dispatchEvent(new CustomEvent('jisr:catalog', { detail: D })); } catch (e) { }
     })();
   }
   if ($('#grid')) $('#grid').innerHTML = '<div class="skel"></div><div class="skel"></div><div class="skel"></div><div class="skel"></div>';
