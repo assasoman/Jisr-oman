@@ -368,7 +368,7 @@
   V.customers = function () {
     Promise.all([call('customers'), call('signups')]).then(function (R) { var L = R[0], SU = R[1];
       $('#va').innerHTML = '<span style="color:var(--mu);font-size:14px">' + L.length + ' عميل</span>';
-      $('#vb').innerHTML = sgnHtml(SU) + '<div class="tbl"><div class="tr h" style="grid-template-columns:minmax(0,1.4fr) minmax(0,1fr) 90px 110px 110px"><span>العميل</span><span class="c3">المنطقة</span><span>الطلبات</span><span>المشتريات</span><span></span></div>' +
+      $('#vb').innerHTML = '<div class="tbl"><div class="tr h" style="grid-template-columns:minmax(0,1.4fr) minmax(0,1fr) 90px 110px 110px"><span>العميل</span><span class="c3">المنطقة</span><span>الطلبات</span><span>المشتريات</span><span></span></div>' +
         (L.length ? L.map(function (c) { return '<div class="tr" style="grid-template-columns:minmax(0,1.4fr) minmax(0,1fr) 90px 110px 110px"><span class="c1"><b>' + esc(c.name) + '</b><br><span class="mu" dir="ltr">' + esc(c.phone) + '</span></span><span class="c3 mu">' + esc(c.region) + '</span><span class="c4">' + c.orders + '</span><span class="c2"><b>' + fm(c.spent) + '</b> <span class="mu">' + esc(cur()) + '</span></span><span class="c5"><a class="sbtn alt" style="height:36px" target="_blank" rel="noopener" href="' + waLink(c.phone, 'مرحبًا ' + c.name + '، ') + '">واتساب</a></span></div>'; }).join('') : '<div style="padding:30px;text-align:center;color:var(--mu)">لا يوجد عملاء بعد</div>') + '</div>';
     });
   };
