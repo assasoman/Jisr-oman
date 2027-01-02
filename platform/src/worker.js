@@ -41,7 +41,7 @@ const FEATURE_SETTINGS = { offers: 'offers', shippers: 'shippers', banners: 'ban
 const SECTION_TYPES = new Set(['hero', 'cats', 'featured', 'products', 'offer', 'about', 'reviews', 'gallery', 'faq', 'contact', 'custom']);
 const PRO_SECTIONS = new Set(['offer', 'reviews', 'gallery', 'faq']);
 const FONTS = new Set(['auto', 'plex', 'tajawal', 'cairo', 'almarai', 'readex', 'noto']);
-const THEMES = new Set(['marsa', 'anaqa', 'souq', 'fakhama', 'dukhoon', 'marah']);
+const THEMES = new Set(['marsa', 'anaqa', 'souq', 'fakhama', 'dukhoon', 'marah', 'ard']);
 const SHAPES = new Set(['round', 'soft', 'sharp']);
 function cleanLayout(raw, has) {
   let L; try { L = typeof raw === 'string' ? JSON.parse(raw || '[]') : raw; } catch (e) { return '[]'; }

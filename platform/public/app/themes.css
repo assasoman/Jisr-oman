@@ -514,3 +514,56 @@ body.th-dukhoon .hd .ib[data-act=cart] svg { stroke: var(--ink) }
 .hx-deck .hx-fan>div span u{text-decoration:none;overflow:hidden;white-space:nowrap;text-overflow:ellipsis;min-width:0}
 @media (prefers-reduced-motion:reduce){.hx *{animation:none!important}}
 .hx-deck .hx-fan>div.full i{height:100%}
+
+/* =====================================================================
+   عرض — ard : dark header that flows into a 3D carousel of the store's banners
+   ===================================================================== */
+body.th-ard { --bg: #F6F6F8; --card: #FFFFFF; --ink: #15151B; --mu: #6D6D7A; --line: #E7E7EC; font-family: "Readex Pro", "IBM Plex Sans Arabic", system-ui, sans-serif }
+body.th-ard h1, body.th-ard h2, body.th-ard h3, body.th-ard b, body.th-ard .btn, body.th-ard .price, body.th-ard .chip, body.th-ard .pc .nm, body.th-ard .tabs a, body.th-ard .subnav a { font-family: "Readex Pro", "IBM Plex Sans Arabic", system-ui, sans-serif }
+body.th-ard .hd { background: #121216; color: #fff; border-bottom: 0; backdrop-filter: none }
+body.th-ard .brand b { color: #fff; font-weight: 600 }
+body.th-ard .brand .ph { background: color-mix(in srgb, var(--p) 70%, #fff); border-radius: 12px }
+body.th-ard .ib { border: 0; background: #ffffff14; border-radius: 12px }
+body.th-ard .ib svg { stroke: #fff }
+body.th-ard .sbar input { border: 0; background: #ffffff12; color: #fff; border-radius: 12px; height: 46px }
+body.th-ard .sbar input::placeholder { color: #ffffff80 }
+body.th-ard .sbar svg { stroke: #ffffffaa }
+body.th-ard .subnav { background: #121216; border-bottom: 0; gap: 22px; padding: 0 16px }
+body.th-ard .subnav a { border: 0; background: none; border-radius: 0; color: #ffffff99; padding: 12px 0 11px; border-bottom: 2px solid transparent; font-weight: 500 }
+body.th-ard .subnav a:first-child { color: #fff; border-bottom-color: var(--a) }
+body.th-ard .sec-t h2 { font-weight: 700; font-size: 20px }
+body.th-ard .chip { border: 0; background: #fff; box-shadow: 0 2px 8px -4px #0003; border-radius: 30px }
+body.th-ard .chip.on { background: var(--ink); color: #fff }
+body.th-ard .pc { border: 0; box-shadow: 0 6px 18px -12px #0004; border-radius: 16px }
+body.th-ard .pc .im { background: #EEEEF2 }
+body.th-ard .pc .add { background: var(--ink); color: #fff; border-radius: 10px }
+body.th-ard .btn { border-radius: 12px }
+body.th-ard .tabs a:first-child { color: var(--ink) }
+body.th-ard .s-offer { background: var(--ink) }
+
+/* the carousel (drawn for the ard theme) */
+.fx { position: relative; margin: 0 -16px 12px; padding: 26px 0 24px; overflow: hidden; color: #fff; text-align: center; background: radial-gradient(110% 80% at 50% 0%, color-mix(in srgb, var(--p) 45%, #15151b), #0c0c0f 75%) }
+.fx-st { position: relative; height: 150px; perspective: 900px }
+.fx-c { position: absolute; top: 4px; left: 50%; width: 300px; margin-left: -150px; aspect-ratio: 1000/435; border-radius: 14px; overflow: hidden; display: block; transition: transform .6s cubic-bezier(.2,.7,.2,1), opacity .6s, filter .6s; -webkit-box-reflect: below 6px linear-gradient(transparent 62%, #ffffff30) }
+.fx-c img { width: 100%; height: 100%; object-fit: cover; display: block }
+.fx-c.c { z-index: 3; transform: translateZ(40px); box-shadow: 0 20px 40px #000a }
+.fx-c.l { z-index: 2; transform: translateX(-150px) rotateY(48deg) scale(.82); opacity: .75 }
+.fx-c.r { z-index: 2; transform: translateX(150px) rotateY(-48deg) scale(.82); opacity: .75 }
+.fx-c.l2 { z-index: 1; transform: translateX(-230px) rotateY(60deg) scale(.6); opacity: 0 }
+.fx-c.r2 { z-index: 1; transform: translateX(230px) rotateY(-60deg) scale(.6); opacity: 0 }
+.fx-sq .fx-st { height: 250px }
+.fx-sq .fx-c { width: 190px; margin-left: -95px; aspect-ratio: 4/5 }
+.fx-sq .fx-c.l { transform: translateX(-120px) rotateY(45deg) scale(.8) }
+.fx-sq .fx-c.r { transform: translateX(120px) rotateY(-45deg) scale(.8) }
+.fx-dots { display: flex; gap: 7px; justify-content: center; margin-top: 44px }
+.fx-sq .fx-dots { margin-top: 64px }
+.fx-dots b { width: 7px; height: 7px; border-radius: 50%; background: #ffffff50; transition: width .3s }
+.fx-dots b.on { width: 26px; border-radius: 5px; background: var(--a) }
+.fx-tx { padding: 18px 24px 0 }
+.fx-tx h1 { font-size: 32px; font-weight: 700; line-height: 1.25 }
+.fx-tx p { color: #ffffffc2; margin-top: 8px; font-size: 15px }
+.fx-tx .hx-act { justify-content: center }
+.fx-tx .hx-b1 { background: var(--a); color: #fff; border-radius: 14px }
+.fx-tx .hx-b2 { border: 1.5px solid #ffffff60; color: #fff; border-radius: 14px }
+@media (min-width: 720px) { .fx-st { height: 250px } .fx-c { width: 520px; margin-left: -260px } .fx-c.l { transform: translateX(-300px) rotateY(48deg) scale(.8) } .fx-c.r { transform: translateX(300px) rotateY(-48deg) scale(.8) } .fx-dots { margin-top: 70px } }
+@media (prefers-reduced-motion: reduce) { .fx-c { transition: none } }

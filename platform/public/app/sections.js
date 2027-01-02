@@ -146,11 +146,22 @@
     else html = '<div class="hx-media">' + items.map(function (it) { return I(it); }).join('') + '</div>' + h + act + trust;
     return '<div class="hx hx-' + th + '">' + html + '</div>';
   }
+  // ard: the store's banners (or product photos) in a 3D carousel
+  function heroFlow(v, c, imgs, btn, wa) {
+    var sq = !imgs.length;
+    if (sq) imgs = (c.D.products || []).filter(function (p) { return p.images && safeUrl(p.images[0]); }).sort(function (a, b) { return (b.featured ? 1 : 0) - (a.featured ? 1 : 0); }).slice(0, 6).map(function (p) { return safeUrl(p.images[0]); });
+    if (!imgs.length) return '';
+    var cards = imgs.map(function (u, i) { return '<a class="fx-c" href="#grid" data-i="' + i + '"><img src="' + esc(u) + '" alt="' + esc(v.title || '') + '"' + (i > 2 ? ' loading="lazy"' : '') + '></a>'; }).join('');
+    var dots = imgs.length > 1 ? '<div class="fx-dots">' + imgs.map(function (u, i) { return '<b' + (i ? '' : ' class="on"') + '></b>'; }).join('') + '</div>' : '';
+    var txt = sq ? '<div class="fx-tx">' + (v.title ? '<h1>' + esc(v.title) + '</h1>' : '') + (v.text ? '<p>' + nl(v.text) + '</p>' : '') + ((btn || wa) ? '<div class="hx-act">' + btn + wa + '</div>' : '') + '</div>' : '';
+    return '<div class="fx' + (sq ? ' fx-sq' : '') + '"><div class="fx-st">' + cards + '</div>' + dots + txt + '</div>';
+  }
   R.hero = function (v, c) {
     var style = v.style, btn = v.btn ? '<a class="bn-b1 hx-b1" href="#grid">' + esc(v.btn) + '</a>' : '';
     var wa = c.s.whatsapp ? '<a class="bn-b2 hx-b2" href="https://wa.me/' + esc(String(c.s.whatsapp).replace(/\D/g, '')) + '" target="_blank" rel="noopener">واتساب</a>' : '';
     var imgs = (v.imgs || []).map(safeUrl).filter(Boolean).slice(0, 8);
     if (style === 'slides' && (c.features.indexOf('banners') < 0 || !imgs.length)) { style = imgs.length || safeUrl(v.img) ? 'photo' : 'theme'; if (!v.img && imgs[0]) v = Object.assign({}, v, { img: imgs[0] }); }
+    if (c.s.theme === 'ard' && style !== 'photo') { var fl = heroFlow(v, c, c.features.indexOf('banners') >= 0 ? imgs : [], btn, wa); if (fl) return fl; }
     var img = safeUrl(v.img);
     if (style === 'slides') return '<section class="banner hero-img"><div class="slides">' + imgs.map(function (u, i) { return '<a href="#grid" class="sl' + (i ? '' : ' on') + '"><img src="' + esc(u) + '" alt="' + esc(v.title || '') + '"' + (i ? ' loading="lazy"' : '') + '></a>'; }).join('') + '</div>' + (imgs.length > 1 ? '<div class="dots">' + imgs.map(function (u, i) { return '<i' + (i ? '' : ' class="on"') + '></i>'; }).join('') + '</div>' : '') + '</section>';
     if (style === 'photo' && img) return '<section class="banner hero-img"><a href="#grid"><img src="' + esc(img) + '" alt="' + esc(v.title || '') + '"></a></section>';
@@ -240,6 +251,23 @@
         k = (k + 1) % els.length; els[k].classList.add('on'); if (dots[k]) dots[k].classList.add('on');
       }, 4500));
     });
+    (root || document).querySelectorAll('.fx').forEach(function (box) {
+      var cs = [].slice.call(box.querySelectorAll('.fx-c')), dots = box.querySelectorAll('.fx-dots b'), n = cs.length, k = 0;
+      function place() {
+        cs.forEach(function (el, i) {
+          var d = (i - k + n) % n; if (d > n / 2) d -= n;
+          el.className = 'fx-c ' + (d === 0 ? 'c' : d === 1 ? 'l' : d === -1 ? 'r' : d > 0 ? 'l2' : 'r2');
+        });
+        [].forEach.call(dots, function (b, i) { b.classList.toggle('on', i === k); });
+      }
+      function go(j) { k = (j + n) % n; place(); }
+      place(); if (n < 2) return;
+      var tm = setInterval(function () { go(k + 1); }, 4500); timers.push(tm);
+      cs.forEach(function (el, i) { el.addEventListener('click', function (e) { if (i !== k) { e.preventDefault(); go(i); } }); });
+      var x0 = null;
+      box.addEventListener('touchstart', function (e) { x0 = e.touches[0].clientX; }, { passive: true });
+      box.addEventListener('touchend', function (e) { if (x0 == null) return; var dx = e.changedTouches[0].clientX - x0; x0 = null; if (Math.abs(dx) > 40) go(k + (dx > 0 ? 1 : -1)); }, { passive: true });
+    });
     (root || document).querySelectorAll('[data-until]').forEach(function (el) {
       var until = +el.dataset.until;
       function tick() {
@@ -253,8 +281,8 @@
   }
 
   // look and feel
-  var THEMES = { marsa: ['مرسى', 'نظيف وبسيط، يناسب أغلب المتاجر'], anaqa: ['أناقة', 'هادي وراقي، للخدمات والبوتيكات'], souq: ['سوق', 'جريء وملوّن، للمطاعم والطلبات'], fakhama: ['فخامة', 'غامق وذهبي بنقشة، للعطور والبخور والهدايا'], dukhoon: ['دخون', 'دافي وراقي، للعطور والعبايات'], marah: ['مرح', 'ملوّن وحيوي بفقاعات، للتوزيعات والمناسبات'] };
-  var THEME_FONTS = { marsa: 'family=Rubik:wght@400;500;700', anaqa: 'family=Noto+Naskh+Arabic:wght@500;600;700&family=Noto+Sans+Arabic:wght@400;500;700', souq: 'family=Cairo:wght@500;600;700;800', fakhama: 'family=El+Messiri:wght@500;600;700&family=Tajawal:wght@400;500;700', dukhoon: 'family=Lalezar&family=Alexandria:wght@400;500;600;700', marah: 'family=Readex+Pro:wght@500;600;700&family=IBM+Plex+Sans+Arabic:wght@400;500;600' };
+  var THEMES = { marsa: ['مرسى', 'نظيف وبسيط، يناسب أغلب المتاجر'], anaqa: ['أناقة', 'هادي وراقي، للخدمات والبوتيكات'], souq: ['سوق', 'جريء وملوّن، للمطاعم والطلبات'], fakhama: ['فخامة', 'غامق وذهبي بنقشة، للعطور والبخور والهدايا'], dukhoon: ['دخون', 'دافي وراقي، للعطور والعبايات'], marah: ['مرح', 'ملوّن وحيوي بفقاعات، للتوزيعات والمناسبات'], ard: ['عرض', 'يبدأ ببنراتك في عرض ثلاثي الأبعاد'] };
+  var THEME_FONTS = { marsa: 'family=Rubik:wght@400;500;700', anaqa: 'family=Noto+Naskh+Arabic:wght@500;600;700&family=Noto+Sans+Arabic:wght@400;500;700', souq: 'family=Cairo:wght@500;600;700;800', fakhama: 'family=El+Messiri:wght@500;600;700&family=Tajawal:wght@400;500;700', dukhoon: 'family=Lalezar&family=Alexandria:wght@400;500;600;700', marah: 'family=Readex+Pro:wght@500;600;700&family=IBM+Plex+Sans+Arabic:wght@400;500;600', ard: 'family=Readex+Pro:wght@400;500;600;700' };
   var FONTS = { auto: ['', 'خط الثيم'], plex: ['IBM Plex Sans Arabic', 'بلكس'], tajawal: ['Tajawal', 'تجوّل'], cairo: ['Cairo', 'القاهرة'], almarai: ['Almarai', 'المراعي'], readex: ['Readex Pro', 'ريدكس'], noto: ['Noto Kufi Arabic', 'نوتو كوفي'] };
   var SHAPES = { round: ['22px', 'دائري'], soft: ['12px', 'ناعم'], sharp: ['4px', 'حاد'] };
   function addFont(id, q) {
