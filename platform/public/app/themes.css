@@ -205,10 +205,7 @@ body.th-fakhama .ib i { background: var(--a); color: var(--p) }
 body.th-fakhama .brand { order: 2; flex: 0 1 auto; justify-content: center }
 body.th-fakhama .brand .ph { display: none }
 body.th-fakhama .brand img { width: 46px; height: 46px; background: none; border: 0 }
-body.th-fakhama .brand b { position: relative; isolation: isolate; display: flex; align-items: center; justify-content: center; min-width: 96px; height: 62px; padding: 0 20px; color: var(--a); font-size: 18px; font-weight: 600; letter-spacing: .02em;
-  clip-path: polygon(18px 0, calc(100% - 18px) 0, 100% 18px, 100% calc(100% - 18px), calc(100% - 18px) 100%, 18px 100%, 0 calc(100% - 18px), 0 18px); background: var(--a) }
-body.th-fakhama .brand b:before { content: ""; position: absolute; inset: 1.5px; z-index: -1; background: var(--p);
-  clip-path: polygon(17.4px 0, calc(100% - 17.4px) 0, 100% 17.4px, 100% calc(100% - 17.4px), calc(100% - 17.4px) 100%, 17.4px 100%, 0 calc(100% - 17.4px), 0 17.4px) }
+body.th-fakhama .brand b { display: flex; align-items: center; justify-content: center; height: 62px; padding: 0 6px; color: var(--a); font-size: 20px; font-weight: 600; letter-spacing: .02em }
 body.th-fakhama .sbar { order: 4 }
 body.th-fakhama .sbar input { border: 0; border-radius: 4px; background: #ffffff14; color: #fff; height: 44px }
 body.th-fakhama .sbar input::placeholder { color: #ffffffa6 }
