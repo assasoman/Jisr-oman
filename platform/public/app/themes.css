@@ -397,7 +397,7 @@ body.th-dukhoon .hd .ib[data-act=cart] svg { stroke: var(--ink) }
 .hx-fakhama .hx-media:before{content:"";position:absolute;inset:-10px;border:1px solid color-mix(in srgb,var(--a) 80%,#fff);border-radius:120px 120px 6px 6px}
 .hx-fakhama .hx-media i{position:absolute;inset:0;border-radius:110px 110px 4px 4px;overflow:hidden;display:block}
 .hx-fakhama .hx-media i:not(:first-child){display:none}
-.hx-fakhama .hx-kick{margin-top:26px;color:color-mix(in srgb,var(--a) 85%,#fff);letter-spacing:.14em;font-weight:500}
+.hx-fakhama .hx-kick{margin-top:26px;color:color-mix(in srgb,var(--a) 85%,#fff);font-weight:500}
 .hx-fakhama h1{font-size:38px;font-weight:600;margin-top:10px;line-height:1.35}
 .hx-fakhama .hx-rule{display:flex;align-items:center;justify-content:center;gap:10px;margin:14px auto 0;color:var(--a)}
 .hx-fakhama .hx-rule:before,.hx-fakhama .hx-rule:after{content:"";width:54px;height:1px;background:currentColor}
@@ -478,7 +478,7 @@ body.th-dukhoon .hd .ib[data-act=cart] svg { stroke: var(--ink) }
 .hx-look .hx-dots{display:flex;gap:6px;justify-content:center;margin-top:16px}
 .hx-look .hx-dots b{width:6px;height:6px;border-radius:50%;background:var(--ink);opacity:.25}
 .hx-look .hx-dots b.on{width:22px;border-radius:4px;opacity:1}
-.hx-look .hx-kick{margin-top:18px;letter-spacing:.16em;color:var(--mu);font-weight:500;font-size:12px}
+.hx-look .hx-kick{margin-top:18px;color:var(--mu);font-weight:500;font-size:12px}
 .hx-look h1{font-size:36px;font-weight:600;margin-top:6px;line-height:1.4}
 .hx-look p{color:var(--mu);font-size:14.5px;padding:0 28px}
 .hx-look .hx-act{justify-content:center}
