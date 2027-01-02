@@ -564,3 +564,7 @@ body.th-ard .s-offer { background: var(--ink) }
 .fx-tx .hx-b2 { border: 1.5px solid #ffffff60; color: #fff; border-radius: 14px }
 @media (min-width: 720px) { .fx-st { height: 250px } .fx-c { width: 520px; margin-left: -260px } .fx-c.l { transform: translateX(-300px) rotateY(48deg) scale(.8) } .fx-c.r { transform: translateX(300px) rotateY(-48deg) scale(.8) } .fx-dots { margin-top: 70px } }
 @media (prefers-reduced-motion: reduce) { .fx-c { transition: none } }
+
+/* add-to-cart always sits at the bottom of the card, even when a neighbour's name takes two lines */
+body.th-fakhama .pc .tx > .price, body.th-dukhoon .pc .tx > .price, body.th-marah .pc .tx > .price { margin-bottom: 10px }
+body.th-fakhama .pc .add, body.th-dukhoon .pc .add, body.th-marah .pc .add { margin-top: auto }
