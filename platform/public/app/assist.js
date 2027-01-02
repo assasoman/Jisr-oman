@@ -13,12 +13,13 @@
     var qa = (cfg.qa || []).filter(function (x) { return x && x.q && x.a; }).slice(0, 10);
     if (!qa.length) return;
     built = true;
-    build(String(cfg.name || 'المساعد').slice(0, 30), qa, String(s.whatsapp || '').replace(/\D/g, ''));
+    var img = /^\/f\/[a-z0-9]+$/.test(String(cfg.img || '')) ? cfg.img : '';
+    build(String(cfg.name || 'المساعد').slice(0, 30), qa, String(s.whatsapp || '').replace(/\D/g, ''), img);
   }
   window.addEventListener('jisr:catalog', function (e) { onCatalog(e.detail); });
   if (window.JISR_D) onCatalog(window.JISR_D);
 
-  function build(name, qa, wa) {
+  function build(name, qa, wa, img) {
     var waLink = wa ? '<a href="https://wa.me/' + wa + '" target="_blank" rel="noopener">تواصل معنا على الواتساب</a>' : '';
     function answer(text) {
       var n = N(text), best = null, bs = 0;
@@ -32,9 +33,9 @@
       return 'ما فهمت عليك زين 🙈 اختر من الأزرار تحت' + (waLink ? '، أو ' + waLink + '.' : '.');
     }
     var btn = document.createElement('button');
-    btn.className = 'asst-btn'; btn.type = 'button'; btn.setAttribute('aria-label', name); btn.textContent = '💬';
+    btn.className = 'asst-btn'; btn.type = 'button'; btn.setAttribute('aria-label', name); if (img) { btn.classList.add('has-img'); btn.innerHTML = '<img src="' + esc(img) + '" alt="">'; } else btn.textContent = '💬';
     var panel = document.createElement('div'); panel.className = 'asst-p'; panel.hidden = true;
-    panel.innerHTML = '<div class="asst-h"><span>' + esc(name) + '</span><button type="button" aria-label="إغلاق">✕</button></div>' +
+    panel.innerHTML = '<div class="asst-h"><span>' + (img ? '<img class="asst-av" src="' + esc(img) + '" alt="">' : '') + esc(name) + '</span><button type="button" aria-label="إغلاق">✕</button></div>' +
       '<div class="asst-m"></div><div class="asst-c">' + qa.map(function (x, i) { return '<button type="button" data-i="' + i + '">' + esc(x.q) + '</button>'; }).join('') +
       (wa ? '<button type="button" data-wa>💬 الواتساب</button>' : '') + '</div>' +
       '<form class="asst-f"><input type="search" placeholder="اكتب سؤالك" autocomplete="off"><button type="submit">إرسال</button></form>';

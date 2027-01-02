@@ -398,7 +398,7 @@
       var s = res[0], pl = res[1], del = [];
       try { del = JSON.parse(s.delivery || '[]'); } catch (e) { }
       var sh = jsonList(s.shippers), of = jsonList(s.offers), uvz = jsonList(s.uvSizes);
-      var logo = s.logo ? [s.logo] : [], bnr = jsonList(s.banners), asst = {}; try { asst = JSON.parse(s.assistant || '{}') || {}; } catch (e) { }
+      var logo = s.logo ? [s.logo] : [], bnr = jsonList(s.banners), asst = {}; try { asst = JSON.parse(s.assistant || '{}') || {}; } catch (e) { } var asImg = asst.img ? [asst.img] : [];
       var qa = (asst.qa || []).slice(0, 10);
       var T = function (n, l, h) { return '<div class="tg">' + l + (h ? '<small>' + h + '</small>' : '') + '<label class="sw"><input type="checkbox" name="' + n + '"' + (String(s[n]) === 'true' ? ' checked' : '') + '><span></span></label></div>'; };
       var I2 = function (n, l, extra) { return '<label>' + l + '<input name="' + n + '" value="' + esc(s[n]) + '"' + (extra || '') + '></label>'; };
@@ -408,7 +408,7 @@
         '<label>الشعار</label><div class="imgs" id="lgim"></div>' +
         '<p style="color:var(--mu);font-size:13px">الألوان والخط وأقسام الصفحة من <a href="#design" data-v="design">تصميم المتجر</a>.</p></div>' +
         '<div class="card" style="' + (hasF('assistant') ? '' : 'display:none') + '"><h3>المساعد</h3><p style="color:var(--mu);font-size:13px">يظهر للزبون زر محادثة فيه أسئلتك وأجوبتك. إذا ما فهم السؤال يحوّله للواتساب.</p>' +
-        '<label>اسم المساعد<input id="asn" value="' + esc(asst.name || '') + '" placeholder="مثال: سعود"></label><div id="aql" style="display:grid;gap:8px"></div><button type="button" class="sbtn alt" id="aqa" style="width:max-content">+ سؤال وجواب</button></div>' +
+        '<label>اسم المساعد<input id="asn" value="' + esc(asst.name || '') + '" placeholder="مثال: سعود"></label><label>صورة المساعد (اختيارية)</label><p style="color:var(--mu);font-size:12.5px;margin:0 0 6px">تطلع في زر المحادثة وفي رأس النافذة. الأفضل صورة مربعة، مثل شعارك أو شخصية.</p><div class="imgs" id="asim"></div><div id="aql" style="display:grid;gap:8px"></div><button type="button" class="sbtn alt" id="aqa" style="width:max-content">+ سؤال وجواب</button></div>' +
         '<div class="card"><h3>معلومات التواصل</h3>' +
         '<div class="two">' + I2('whatsapp', 'رقم واتساب الطلبات', ' dir="ltr" style="text-align:right" placeholder="968XXXXXXXX"') + I2('email', 'بريد إشعارات الطلبات', ' type="email" dir="ltr" style="text-align:right"') + '</div>' + I2('instagram', 'حساب إنستقرام', ' dir="ltr" style="text-align:right" placeholder="username"') + I2('notice', 'شريط تنبيه أعلى المتجر (اختياري)', ' placeholder="مثال: التوصيل مجاني للطلبات فوق 20 ر.ع"') + '</div>' +
         '<div class="card"><h3>التوصيل</h3><p style="color:var(--mu);font-size:13px">فعّل المناطق التي توصل إليها وحدد الرسوم.</p>' + del.map(function (d, i) { return '<div class="reg"><b style="font-size:14.5px">' + esc(d.region) + '</b><input type="number" step="0.001" min="0" data-fee="' + i + '" value="' + esc(d.fee) + '"><label class="sw"><input type="checkbox" data-on="' + i + '"' + (d.on !== false ? ' checked' : '') + '><span></span></label></div>'; }).join('') + '</div>' +
@@ -482,7 +482,7 @@
       $('#ofl').onclick = function (e) { var b = e.target.closest('[data-odel]'); if (!b) return; readOffers(); of.splice(+b.dataset.odel, 1); drawOffers(); };
       $('#ofa').onclick = function () { readOffers(); of.push({ id: newId('f'), title: '', scope: 'product', target: '', percent: 10, start: '', end: '', on: true }); drawOffers(); };
       drawShip(); drawOffers();
-      uploader($('#lgim'), logo, 1);
+      uploader($('#lgim'), logo, 1); uploader($('#asim'), asImg, 1);
       function readQA() { qa = $$('.qar', $('#aql')).map(function (r) { return { q: r.querySelector('[data-q]').value.trim(), a: r.querySelector('[data-a]').value.trim() }; }); }
       function drawQA() {
         $('#aql').innerHTML = qa.map(function (x, i) { return '<div class="qar" style="border:1px solid #ddd;border-radius:12px;padding:10px;display:grid;gap:6px"><input data-q value="' + esc(x.q) + '" placeholder="السؤال، مثال: كيف أطلب؟"><textarea data-a placeholder="الجواب">' + esc(x.a) + '</textarea><button type="button" class="sbtn alt" data-qdel="' + i + '" style="color:#C0392B;width:max-content">حذف</button></div>'; }).join('') || '<p style="color:var(--mu)">ما فيه أسئلة بعد</p>';
@@ -499,7 +499,7 @@
         var o = { delivery: JSON.stringify(del), shippers: JSON.stringify(sh), offers: JSON.stringify(of) };
         readQA();
         o.logo = logo[0] || '';
-        o.assistant = JSON.stringify({ name: $('#asn').value.trim(), qa: qa.filter(function (x) { return x.q && x.a; }) });
+        o.assistant = JSON.stringify({ name: $('#asn').value.trim(), img: asImg[0] || '', qa: qa.filter(function (x) { return x.q && x.a; }) });
         ['name', 'tagline', 'whatsapp', 'email', 'instagram', 'notice', 'transferInfo', 'minOrder'].forEach(function (k) { o[k] = String(f[k].value).trim(); });
         o.uvSizes = JSON.stringify(uvz.map(function (z, i) { var inp = $('[data-uvp="' + i + '"]'); return { name: z.name, w: z.w, h: z.h, price: inp ? (+inp.value || '') : z.price }; }));
         o.whatsapp = o.whatsapp.replace(/\D/g, ''); if (o.whatsapp.length === 8) o.whatsapp = '968' + o.whatsapp;
