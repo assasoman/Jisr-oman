@@ -178,7 +178,7 @@
     var cnt = {}; c.D.products.forEach(function (p) { cnt[p.cat] = (cnt[p.cat] || 0) + 1; });
     var cls = { circles: 'circ', arch: 'arch', tiles: 'tiles', list: 'list' }[v.style] || 'cards';
     return head(v.title) + '<div class="s-cats ' + cls + '">' + cs.map(function (x) {
-      var im = first[x.id] ? '<img loading="lazy" src="' + esc(first[x.id]) + '" alt="">' : '<span>' + esc(x.name.charAt(0)) + '</span>';
+      var pic = safeUrl(x.img) || first[x.id]; var im = pic ? '<img loading="lazy" src="' + esc(pic) + '" alt="">' : '<span>' + esc(x.name.charAt(0)) + '</span>';
       var more = cls === 'list' ? '<small>' + cnt[x.id] + (cnt[x.id] > 10 || cnt[x.id] < 3 ? ' منتج' : ' منتجات') + '</small><em>تصفح</em>' : '';
       return '<button data-cat="' + esc(x.id) + '" data-jump="1"><i>' + im + '</i><b>' + esc(x.name) + '</b>' + more + '</button>';
     }).join('') + '</div>';

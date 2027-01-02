@@ -3,7 +3,7 @@
 const JisrCore = (function () {
   var TABLES = {
     settings: ['key', 'value'],
-    categories: ['id', 'name', 'sort', 'hidden'],
+    categories: ['id', 'name', 'sort', 'hidden', 'img'],
     products: ['id', 'name', 'cat', 'price', 'sale', 'desc', 'images', 'options', 'stock', 'hidden', 'featured', 'sold', 'created', 'files', 'kind', 'fields', 'duration'],
     coupons: ['code', 'type', 'value', 'min', 'expires', 'maxUses', 'uses', 'active'],
     signups: ['phone', 'name', 'code', 'created', 'status'],
@@ -173,7 +173,7 @@ const JisrCore = (function () {
       pub.shippers = env.has('shippers') ? jparse(s.shippers, []).filter(function (x) { return x.on !== false; }) : [];
       pub.uvSizes = jparse(s.uvSizes, []).filter(function (z) { return z && z.name; }).map(function (z) { return { name: z.name, w: num(z.w), h: num(z.h), price: num(z.price), orderable: num(z.price) > 0 && env.has('uv') }; });
       pub.payMethods = { cod: String(s.payCOD) !== 'false', transfer: String(s.payTransfer) === 'true' };
-      var cats = db.all('categories').filter(function (c) { return !bool(c.hidden); }).sort(function (a, b) { return num(a.sort) - num(b.sort); }).map(function (c) { return { id: c.id, name: c.name }; });
+      var cats = db.all('categories').filter(function (c) { return !bool(c.hidden); }).sort(function (a, b) { return num(a.sort) - num(b.sort); }).map(function (c) { return { id: c.id, name: c.name, img: c.img || '' }; });
       var prods = db.all('products').map(productOut).filter(function (p) { return !p.hidden; });
       prods.forEach(function (p) { p.sale = priceFor(p, offers).sale; delete p.hidden; delete p.sold; });
       return { settings: pub, categories: cats, products: prods };
@@ -409,6 +409,7 @@ const JisrCore = (function () {
       if (!clean(c.name)) throw new Error('اكتب اسم القسم');
       if (!row) { row = { id: uid('c'), sort: list.length + 1 }; list.push(row); }
       row.name = clean(c.name, 60); if (c.sort != null) row.sort = num(c.sort); row.hidden = !!c.hidden;
+      if (c.img != null) { var im = String(c.img).trim(); row.img = /^\/f\/[a-z0-9]+$/.test(im) ? im : ''; }
       db.save('categories', list); return row;
     },
     categoryDelete: function (db, a) { db.save('categories', db.all('categories').filter(function (x) { return x.id !== a.id; })); return true; },
